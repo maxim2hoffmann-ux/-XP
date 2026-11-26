@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Календарь — Windows XP</title>
+<style>
+:root {
+  --bg-desktop: linear-gradient(180deg, #3a6ea5 0%, #2a5a8a 100%);
+  --win-bg: #ece9d8;
+  --win-border: #0054e3;
+  --titlebar-bg: linear-gradient(180deg, #0997ff 0%, #0053ee 15%, #0050ee 85%, #003bd1 100%);
+  --text-color: #000;
+  --text-muted: #888;
+  --day-bg: white;
+  --day-border: #d4d0c8;
+  --day-hover: #e8f0fe;
+  --day-other: #f5f5f5;
+  --day-other-text: #aaa;
+  --accent: #003399;
+  --btn-bg: linear-gradient(180deg, #fdfdfd 0%, #ecebe5 50%, #d8d0c4 100%);
+  --btn-border: #003c74;
+  --scroll-track: #f1f1f1;
+  --scroll-thumb: linear-gradient(90deg, #fdfdfd 0%, #ecebe5 50%, #d8d0c4 100%);
+}
+body.royale {
+  --bg-desktop: linear-gradient(180deg, #1a2a40 0%, #0d1520 100%);
+  --win-bg: #1e2c3a;
+  --win-border: #6c8ebf;
+  --titlebar-bg: linear-gradient(180deg, #3b5f8c 0%, #1e3b5e 50%, #142a45 100%);
+  --text-color: #e0e0e0;
+  --text-muted: #8896a5;
+  --day-bg: #2a3c50;
+  --day-border: #3b5674;
+  --day-hover: #3b5674;
+  --day-other: #172433;
+  --day-other-text: #556677;
+  --accent: #7eb3ff;
+  --btn-bg: linear-gradient(180deg, #3b5f8c 0%, #1e3b5e 100%);
+  --btn-border: #6c8ebf;
+  --scroll-track: #1e2c3a;
+  --scroll-thumb: #4a6d91;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+::-webkit-scrollbar { width: 16px; height: 16px; }
+::-webkit-scrollbar-track { background: var(--scroll-track); border: 1px solid var(--day-border); }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border: 1px solid var(--day-border); }
+body {
+  font-family: Tahoma, 'Segoe UI', sans-serif; font-size: 11px;
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-desktop); transition: background 0.3s;
+}
+.window {
+  width: 480px; background: var(--win-bg); border: 1px solid var(--win-border);
+  border-radius: 8px 8px 0 0; box-shadow: 3px 3px 12px rgba(0,0,0,0.55);
+  overflow: hidden; display: flex; flex-direction: column; transition: background 0.3s;
+}
+.titlebar {
+  background: var(--titlebar-bg); color: white; padding: 5px 8px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: bold; font-size: 12px; text-shadow: 1px 1px 1px rgba(0,0,0,0.5); transition: background 0.3s;
+}
+/* Живые часы в шапке */
+.live-clock { font-weight: normal; font-size: 11px; margin-left: 10px; color: #e0e0e0; opacity: 0.9; }
+.window-buttons { display: flex; gap: 2px; align-items: center; }
+.win-btn {
+  width: 20px; height: 18px; border: 1px solid white; border-radius: 3px;
+  background: linear-gradient(180deg, #3a93ff, #0055e5); color: white;
+  font-size: 11px; cursor: pointer; font-weight: bold; line-height: 1; padding: 0;
+}
+.win-btn.close { background: linear-gradient(180deg, #f16b5c, #c33); }
+.win-btn.theme-toggle { width: auto; padding: 0 6px; background: linear-gradient(180deg, #aaa, #666); margin-right: 4px; font-size: 10px; }
+.win-btn:hover { filter: brightness(1.15); }
+.window-body { padding: 12px; }
+.calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.calendar-header h2 { font-size: 14px; color: var(--accent); font-weight: bold; white-space: nowrap; transition: color 0.3s; }
+.xp-button {
+  padding: 4px 12px; font-family: Tahoma, sans-serif; font-size: 11px;
+  border: 1px solid var(--btn-border); border-radius: 3px; background: var(--btn-bg);
+  cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); color: var(--text-color); transition: all 0.3s;
+}
+.xp-button:hover { filter: brightness(1.1); }
+.xp-button:active { box-shadow: inset 1px 1px 2px rgba(0,0,0,0.3); }
+.weekdays {
+  display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
+  font-weight: bold; color: var(--accent); margin-bottom: 4px; padding-bottom: 4px;
+  border-bottom: 1px solid var(--day-border); transition: color 0.3s, border-color 0.3s;
+}
+.weekdays div { padding: 4px 0; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.day {
+  height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--day-bg); border: 1px solid var(--day-border); cursor: pointer; border-radius: 2px;
+  font-size: 11px; color: var(--text-color); position: relative; user-select: none; transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+.day:hover { background: var(--day-hover); }
+.day.other-month { color: var(--day-other-text); background: var(--day-other); cursor: default; }
+.day.today { background: linear-gradient(180deg, #fff3b0, #ffd700); border-color: #b8860b; font-weight: bold; color: #000; }
+.day.selected { border: 2px solid #0054e3; }
+.day.has-events::after { content: ''; position: absolute; bottom: 4px; width: 6px; height: 6px; background: #d40000; border-radius: 50%; box-shadow: 0 0 2px rgba(0,0,0,0.4); }
+.day-panel { margin-top: 12px; border-top: 1px solid var(--day-border); padding-top: 10px; max-height: 150px; overflow-y: auto; transition: border-color 0.3s; }
+.day-panel h3 { font-size: 11px; color: var(--accent); margin-bottom: 6px; transition: color 0.3s; }
+.day-panel ul { list-style: none; }
+.day-panel li { padding: 4px 6px; border-bottom: 1px solid var(--day-border); font-size: 11px; display: flex; gap: 6px; color: var(--text-color); transition: color 0.3s, border-color 0.3s; cursor: pointer; }
+.day-panel li:hover { background: var(--day-hover); }
+.day-panel li .time { color: var(--accent); font-weight: bold; min-width: 35px; }
+.day-panel li.done { text-decoration: line-through; opacity: 0.6; }
+.day-panel li.empty { color: var(--text-muted); font-style: italic; border: none; cursor: default; }
+.day-panel li.empty:hover { background: transparent; }
+.day-panel li.note { font-weight: bold; color: #b8860b; } /* Стиль для заметок на весь день */
+
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; z-index: 100; }
+.overlay.active { display: flex; }
+.dialog { width: 360px; background: var(--win-bg); border: 1px solid var(--win-border); border-radius: 8px 8px 0 0; box-shadow: 4px 4px 16px rgba(0,0,0,0.6); overflow: hidden; transition: background 0.3s; }
+.dialog .titlebar { padding: 4px 8px; font-size: 12px; }
+.dialog-body { padding: 14px; }
+.dialog-body label { display: block; margin-bottom: 6px; color: var(--text-color); font-size: 11px; transition: color 0.3s; }
+.dialog-body input[type="text"], .dialog-body input[type="time"] {
+  width: 100%; padding: 5px 6px; font-family: Tahoma, sans-serif; font-size: 11px;
+  border: 1px solid var(--day-border); border-radius: 2px; background: var(--day-bg); color: var(--text-color); margin-bottom: 10px; transition: all 0.3s;
+}
+.dialog-body input:focus { outline: 1px solid var(--accent); }
+.dialog-buttons { display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; }
+.dialog-buttons button { min-width: 70px; }
+
+.events-list { list-style: none; max-height: 150px; overflow-y: auto; margin-bottom: 12px; border: 1px solid var(--day-border); background: var(--day-bg); transition: background 0.3s, border-color 0.3s; }
+.events-list li { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--day-border); font-size: 11px; cursor: pointer; color: var(--text-color); transition: background 0.3s, color 0.3s; }
+.events-list li:last-child { border-bottom: none; }
+.events-list li:hover { background: var(--day-hover); }
+.events-list li.done span:not(.del) { text-decoration: line-through; opacity: 0.6; }
+.events-list .del { background: linear-gradient(180deg, #f16b5c, #c33); color: white; border: 1px solid #800000; border-radius: 3px; cursor: pointer; font-size: 10px; padding: 2px 6px; font-weight: bold; }
+.events-list .del:hover { filter: brightness(1.15); }
+.events-list .empty { justify-content: center; color: var(--text-muted); font-style: italic; cursor: default; }
+.events-list .empty:hover { background: transparent; }
+.dialog-date { font-weight: bold; color: var(--accent); margin-bottom: 8px; font-size: 12px; transition: color 0.3s; }
+
+.toast { position: fixed; bottom: -150px; right: 20px; width: 280px; background: var(--win-bg); border: 1px solid var(--win-border); border-radius: 8px 8px 0 0; box-shadow: 4px 4px 16px rgba(0,0,0,0.6); z-index: 1000; transition: bottom 0.4s ease-out, background 0.3s; }
+.toast.show { bottom: 20px; }
+.toast .titlebar { cursor: default; }
+.toast-body { padding: 12px; display: flex; align-items: center; gap: 10px; }
+.toast-icon { width: 32px; height: 32px; background: #fff3b0; border: 1px solid #b8860b; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.toast-text b { color: var(--accent); font-size: 12px; display: block; margin-bottom: 4px; }
+.toast-text span { font-size: 11px; color: var(--text-color); }
+
+.footer { display: flex; justify-content: space-between; margin-top: 10px; }
+
+/* Настройки для печати */
+@media print {
+  body { background: white; display: block; }
+  .window { border: none; box-shadow: none; width: 100%; }
+  .titlebar, .calendar-header button, .footer, .window-buttons, .day-panel { display: none !important; }
+  .calendar-header h2 { font-size: 24px; color: black; text-align: center; margin-bottom: 20px; }
+  .weekdays { color: black; border-bottom: 1px solid black; }
+  .day { border: 1px solid #ccc; height: 60px; color: black; }
+  .day.today { background: none; border: 2px solid black; font-weight: bold; }
+  .day.selected { border: 1px solid #ccc; }
+  .days { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="window">
+  <div class="titlebar">
+    <div>
+      <span class="title">Календарь</span>
+      <span class="live-clock" id="live-clock">00:00</span>
+    </div>
+    <div class="window-buttons">
+      <button class="win-btn theme-toggle" id="theme-btn" title="Переключить тему">XP</button>
+      <button class="win-btn">_</button>
+      <button class="win-btn">□</button>
+      <button class="win-btn close">×</button>
+    </div>
+  </div>
+  <div class="window-body">
+    <div class="calendar-header">
+      <button id="prev" class="xp-button">◀</button>
+      <h2 id="month-label">Месяц Год</h2>
+      <button id="next" class="xp-button">▶</button>
+    </div>
+    <div class="weekdays">
+      <div>Пн</div><div>Вт</div><div>Ср</div>
+      <div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+    </div>
+    <div id="days" class="days"></div>
+    
+    <div class="day-panel">
+      <h3 id="panel-title">События на сегодня</h3>
+      <ul id="panel-list"></ul>
+    </div>
+
+    <div class="footer">
+      <div>
+        <button id="print-btn" class="xp-button" title="Распечатать календарь">Печать</button>
+        <button id="export-btn" class="xp-button" title="Сохранить в формате .ics для Google Календаря">Экспорт</button>
+      </div>
+      <button id="today" class="xp-button">Сегодня</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="dialog">
+    <div class="titlebar">
+      <span id="dialog-title">События</span>
+      <div class="window-buttons">
+        <button class="win-btn close" id="dialog-close">×</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-date" id="dialog-date"></div>
+      <ul class="events-list" id="events-list"></ul>
+      <label for="event-time">Время (оставь пустым для заметки на день):</label>
+      <input type="time" id="event-time" value="12:00">
+      <label for="event-input">Описание:</label>
+      <input type="text" id="event-input" placeholder="Что нужно сделать?" maxlength="80">
+      <div class="dialog-buttons">
+        <button class="xp-button" id="add-event">Добавить</button>
+        <button class="xp-button" id="close-dialog">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div class="titlebar">
+    <span class="title">Напоминание</span>
+    <div class="window-buttons">
+      <button class="win-btn close" onclick="hideToast()">×</button>
+    </div>
+  </div>
+  <div class="toast-body">
+    <div class="toast-icon">🔔</div>
+    <div class="toast-text">
+      <b id="toast-time"></b>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Живые часы */
+function updateClock() {
+  const now = new Date();
+  const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('live-clock').textContent = timeStr;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* Переключатель тем */
+const themeBtn = document.getElementById('theme-btn');
+const body = document.body;
+function updateThemeButton() {
+  if (body.classList.contains('royale')) {
+    themeBtn.textContent = 'Royale';
+    themeBtn.style.background = 'linear-gradient(180deg, #3b5f8c 0%, #1e3b5e 100%)';
+  } else {
+    themeBtn.textContent = 'XP';
+    themeBtn.style.background = 'linear-gradient(180deg, #aaa, #666)';
+  }
+}
+if (localStorage.getItem('xp-calendar-theme') === 'royale') body.classList.add('royale');
+updateThemeButton();
+themeBtn.onclick = () => {
+  body.classList.toggle('royale');
+  if (body.classList.contains('royale')) localStorage.setItem('xp-calendar-theme', 'royale');
+  else localStorage.setItem('xp-calendar-theme', 'luna');
+  updateThemeButton();
+};
+
+const clickSound = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');
+function playClick() { clickSound.currentTime = 0; clickSound.play().catch(() => {}); }
+
+const now = new Date();
+let currentMonth = now.getMonth();
+let currentYear = now.getFullYear();
+let selectedDate = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+let editingIndex = null; 
+
+const monthLabel = document.getElementById('month-label');
+const daysContainer = document.getElementById('days');
+const overlay = document.getElementById('overlay');
+const dialogTitle = document.getElementById('dialog-title');
+const dialogDate = document.getElementById('dialog-date');
+const eventsList = document.getElementById('events-list');
+const eventInput = document.getElementById('event-input');
+const eventTime = document.getElementById('event-time');
+const panelTitle = document.getElementById('panel-title');
+const panelList = document.getElementById('panel-list');
+const addBtn = document.getElementById('add-event');
+
+const toast = document.getElementById('toast');
+const toastTime = document.getElementById('toast-time');
+const toastText = document.getElementById('toast-text');
+let toastTimeout;
+
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+function loadEvents() { try { return JSON.parse(localStorage.getItem('xp-calendar-events') || '{}'); } catch { return {}; } }
+function saveEvents(data) { localStorage.setItem('xp-calendar-events', JSON.stringify(data)); }
+function dateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+
+function renderCalendar() {
+  monthLabel.textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+  daysContainer.innerHTML = '';
+  const firstDay = new Date(currentYear, currentMonth, 1);
+  let startOffset = firstDay.getDay() - 1;
+  if (startOffset < 0) startOffset = 6;
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const today = new Date();
+  const events = loadEvents();
+
+  for (let i = 0; i < startOffset; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'day other-month';
+    daysContainer.appendChild(empty);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'day';
+    cell.textContent = d;
+    const key = dateKey(currentYear, currentMonth, d);
+    if (events[key] && events[key].length > 0) cell.classList.add('has-events');
+    if (d === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear()) cell.classList.add('today');
+    if (key === selectedDate) cell.classList.add('selected');
+    
+    cell.addEventListener('click', () => { playClick(); openDialog(currentYear, currentMonth, d); });
+    daysContainer.appendChild(cell);
+  }
+  renderDayPanel();
+}
+
+function renderDayPanel() {
+  const events = loadEvents();
+  const list = events[selectedDate] || [];
+  panelList.innerHTML = '';
+  const [y, m, d] = selectedDate.split('-');
+  panelTitle.textContent = `События на ${parseInt(d)} ${MONTHS[parseInt(m)-1].toLowerCase()}`;
+  
+  if (list.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'Нет событий';
+    panelList.appendChild(li);
+    return;
+  }
+
+  // Сортируем: сначала заметки (без времени), потом по времени
+  const sorted = [...list].sort((a, b) => {
+    if (!a.time) return -1;
+    if (!b.time) return 1;
+    return (a.time || '00:00').localeCompare(b.time || '00:00');
+  });
+
+  sorted.forEach(item => {
+    const li = document.createElement('li');
+    if (item.done) li.classList.add('done');
+    if (!item.time) li.classList.add('note');
+    
+    const timeStr = item.time ? item.time : '📌'; // Иконка канцелярской кнопки для заметок
+    li.innerHTML = `<span class="time">${timeStr}</span> <span>${item.text}</span>`;
+    
+    li.addEventListener('click', () => {
+      const events = loadEvents();
+      const realIdx = events[selectedDate].findIndex(orig => orig.time === item.time && orig.text === item.text);
+      if (realIdx !== -1) {
+        events[selectedDate][realIdx].done = !events[selectedDate][realIdx].done;
+        saveEvents(events);
+        renderDayPanel();
+      }
+    });
+
+    panelList.appendChild(li);
+  });
+}
+
+function openDialog(y, m, d) {
+  selectedDate = dateKey(y, m, d);
+  dialogTitle.textContent = 'События';
+  dialogDate.textContent = `${d} ${MONTHS[m].toLowerCase()} ${y}`;
+  
+  const now = new Date();
+  if (y === now.getFullYear() && m === now.getMonth() && d === now.getDate()) {
+    eventTime.value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  } else {
+    eventTime.value = '12:00';
+  }
+  
+  eventInput.value = '';
+  editingIndex = null;
+  addBtn.textContent = 'Добавить';
+  addBtn.style.fontWeight = 'normal';
+
+  renderEventList();
+  renderCalendar();
+  overlay.classList.add('active');
+  eventInput.focus();
+}
+
+function closeDialog() {
+  overlay.classList.remove('active');
+  renderCalendar();
+}
+
+function renderEventList() {
+  const events = loadEvents();
+  const list = events[selectedDate] || [];
+  eventsList.innerHTML = '';
+
+  if (list.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'Событий нет';
+    eventsList.appendChild(li);
+    return;
+  }
+
+  const sorted = [...list].sort((a, b) => {
+    if (!a.time) return -1;
+    if (!b.time) return 1;
+    return (a.time || '00:00').localeCompare(b.time || '00:00');
+  });
+
+  sorted.forEach((item) => {
+    const li = document.createElement('li');
+    if (item.done) li.classList.add('done');
+    const realIdx = list.findIndex(orig => orig.time === item.time && orig.text === item.text);
+    
+    const timeStr = item.time ? `<strong style="color:var(--accent)">${item.time}</strong>` : `<strong style="color:#b8860b">📌 Заметка</strong>`;
+    li.innerHTML = `<span>${timeStr} ${item.text}</span><button class="del" data-idx="${realIdx}">×</button>`;
+    
+    li.addEventListener('click', (e) => {
+      if (e.target.classList.contains('del')) return; 
+      eventTime.value = item.time || '';
+      eventInput.value = item.text;
+      editingIndex = realIdx;
+      addBtn.textContent = 'Сохранить';
+      addBtn.style.fontWeight = 'bold';
+      eventInput.focus();
+    });
+
+    li.querySelector('.del').addEventListener('click', (e) => {
+      const id = parseInt(e.target.dataset.idx);
+      const evs = loadEvents();
+      evs[selectedDate].splice(id, 1);
+      if (evs[selectedDate].length === 0) delete evs[selectedDate];
+      saveEvents(evs);
+      if (editingIndex === id) {
+        editingIndex = null;
+        addBtn.textContent = 'Добавить';
+        addBtn.style.fontWeight = 'normal';
+        eventInput.value = '';
+      }
+      renderEventList();
+      renderCalendar();
+    });
+
+    eventsList.appendChild(li);
+  });
+}
+
+function saveEventAction() {
+  const text = eventInput.value.trim();
+  const time = eventTime.value; // Может быть пустым!
+  if (!text || !selectedDate) return;
+
+  const events = loadEvents();
+  if (!events[selectedDate]) events[selectedDate] = [];
+
+  if (editingIndex !== null) {
+    events[selectedDate][editingIndex] = { time: time, text: text, done: events[selectedDate][editingIndex].done || false };
+    editingIndex = null;
+    addBtn.textContent = 'Добавить';
+    addBtn.style.fontWeight = 'normal';
+  } else {
+    events[selectedDate].push({ time: time, text: text, done: false });
+  }
+
+  saveEvents(events);
+  eventInput.value = '';
+  renderEventList();
+  renderDayPanel();
+  eventInput.focus();
+}
+
+/* Экспорт в ICS */
+document.getElementById('export-btn').onclick = () => {
+  playClick();
+  const events = loadEvents();
+  let icsContent = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//XP Calendar//RU\n";
+  
+  for (const [dateStr, evList] of Object.entries(events)) {
+    evList.forEach(ev => {
+      if (!ev.time) return; // Пропускаем заметки без времени, так как для них нужен формат ALL-DAY
+      const d = dateStr.replace(/-/g, '');
+      const t = (ev.time || '12:00').replace(':', '') + '00';
+      const uid = Date.now() + Math.random() + "@xpcalendar";
+      icsContent += "BEGIN:VEVENT\n";
+      icsContent += `UID:${uid}\n`;
+      icsContent += `DTSTAMP:${d}T${t}\n`;
+      icsContent += `DTSTART:${d}T${t}\n`;
+      icsContent += `SUMMARY:${ev.text}\n`;
+      icsContent += "END:VEVENT\n";
+    });
+  }
+  icsContent += "END:VCALENDAR";
+
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'xp-calendar.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+/* Печать */
+document.getElementById('print-btn').onclick = () => {
+  playClick();
+  window.print();
+};
+
+/* Напоминания */
+let notifiedEvents = new Set(); 
+function showToast(time, text) {
+  toastTime.textContent = time || 'Заметка';
+  toastText.textContent = text;
+  toast.classList.add('show');
+  const notifSound = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');
+  notifSound.play().catch(() => {});
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(hideToast, 8000);
+}
+function hideToast() { toast.classList.remove('show'); }
+function checkReminders() {
+  const now = new Date();
+  const todayStr = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+  const currentTime = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const events = loadEvents();
+  const todayEvents = events[todayStr] || [];
+  todayEvents.forEach(ev => {
+    const evId = `${todayStr}-${ev.time}-${ev.text}`;
+    if (ev.time && ev.time === currentTime && !notifiedEvents.has(evId) && !ev.done) {
+      notifiedEvents.add(evId);
+      showToast(ev.time, ev.text);
+    }
+  });
+}
+setInterval(checkReminders, 10000);
+
+/* Обработчики кнопок */
+document.getElementById('prev').onclick = () => { playClick(); currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; } renderCalendar(); };
+document.getElementById('next').onclick = () => { playClick(); currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; } renderCalendar(); };
+document.getElementById('today').onclick = () => {
+  playClick();
+  const t = new Date();
+  currentMonth = t.getMonth();
+  currentYear = t.getFullYear();
+  selectedDate = dateKey(t.getFullYear(), t.getMonth(), t.getDate());
+  renderCalendar();
+};
+
+document.getElementById('dialog-close').onclick = closeDialog;
+document.getElementById('close-dialog').onclick = closeDialog;
+addBtn.onclick = saveEventAction;
+
+eventInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveEventAction(); });
+overlay.addEventListener('click', (e) => { if (e.target === overlay) closeDialog(); });
+
+setInterval(() => { if (notifiedEvents.size > 100) notifiedEvents.clear(); }, 60000);
+renderCalendar();
+</script>
+</body>
+</html>

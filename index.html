@@ -125,6 +125,8 @@ body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { backgrou
   .win-btn.theme-toggle { padding: 0 5px; font-size: 10px; }
   .clippy-box { bottom: 42px; right: 8px; }
   .clippy-avatar { width: 38px; height: 38px; font-size: 20px; }
+  .day { height: 44px; padding-top: 2px; }
+  .day-earn { font-size: 8px; }
 }
 
 .theme-menu {
@@ -138,7 +140,6 @@ body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { backgrou
 .theme-option:hover { background: var(--day-hover); }
 .theme-option.active { font-weight: bold; color: var(--accent); }
 
-/* Вкладки окна */
 .win-tabs {
   display: flex; background: rgba(0,0,0,0.05); border-bottom: 1px solid var(--day-border); padding: 4px 10px 0 10px; gap: 4px; overflow-x: auto;
 }
@@ -175,7 +176,6 @@ body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { backgrou
 }
 .calendar-header h2:hover { background: var(--day-hover); }
 
-/* Быстрый выбор месяца и года */
 .date-picker-popup {
   position: absolute; top: 32px; left: 50%; transform: translateX(-50%);
   width: 240px; background: var(--win-bg); border: 1px solid var(--win-border);
@@ -225,9 +225,9 @@ body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { backgrou
 
 .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .day {
-  height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: var(--day-bg); border: 1px solid var(--day-border); cursor: pointer; border-radius: 3px;
-  font-size: 12px; color: var(--text-color); position: relative; user-select: none; 
+  height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 3px; background: var(--day-bg); border: 1px solid var(--day-border); cursor: pointer;
+  border-radius: 3px; font-size: 12px; color: var(--text-color); position: relative; user-select: none; 
 }
 .day:hover { background: var(--day-hover); }
 .day.other-month { color: var(--day-other-text); background: var(--day-other); cursor: default; }
@@ -238,7 +238,14 @@ body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { backgrou
 body.dark-mode .day.today { background: #4db8ff; border-color: #4db8ff; color: #000 !important; }
 .day.selected { border: 2px solid var(--accent); }
 
-.event-dots { position: absolute; bottom: 4px; display: flex; gap: 2px; }
+.day-earn {
+  font-size: 9px; font-weight: 700; color: #1e9e3e; line-height: 1.05;
+  margin-top: 1px; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
+.day.today .day-earn { color: #005a00; }
+
+.event-dots { position: absolute; bottom: 3px; display: flex; gap: 2px; }
 .event-dot { width: 5px; height: 5px; border-radius: 50%; }
 .dot-red { background: #d40000; }
 .dot-green { background: #1e9e3e; }
@@ -295,6 +302,34 @@ body.dark-mode .day.today { background: #4db8ff; border-color: #4db8ff; color: #
 .calc-btn { padding: 8px 0; font-weight: bold; font-size: 13px; }
 .calc-btn.op { color: var(--weekend-color); }
 
+/* Трекер привычек и Финансы */
+.habit-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px; border-bottom: 1px solid var(--day-border); gap: 6px; font-size: 11px;
+}
+.habit-name { flex: 1; font-weight: 600; color: var(--text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.habit-days { display: flex; gap: 3px; }
+.habit-day-btn {
+  width: 22px; height: 22px; border: 1px solid var(--day-border); border-radius: 3px;
+  background: var(--day-bg); color: var(--text-muted); font-size: 9px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-weight: bold;
+}
+.habit-day-btn.done { background: #2b822b; color: white; border-color: #1d5e1d; }
+.habit-streak { font-weight: bold; color: #e67e00; min-width: 32px; text-align: right; font-size: 11px; }
+
+.fin-card {
+  background: var(--day-bg); border: 1px solid var(--day-border); border-radius: 4px;
+  padding: 8px; margin-bottom: 8px; color: var(--text-color);
+}
+.fin-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.fin-box { padding: 6px 4px; border: 1px solid var(--day-border); border-radius: 3px; background: rgba(0,0,0,0.03); }
+.fin-box small { display: block; font-size: 10px; color: var(--text-muted); }
+.fin-box b { font-size: 13px; }
+.fin-plus { color: #1e9e3e; }
+.fin-minus { color: #d40000; }
+.fin-list { list-style: none; max-height: 150px; overflow-y: auto; border: 1px solid var(--day-border); background: var(--day-bg); border-radius: 3px; }
+.fin-list li { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--day-border); font-size: 11px; color: var(--text-color); }
+
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; }
 .overlay.active { display: flex; }
 .dialog { width: 92%; max-width: 370px; background: var(--win-bg); border: 1px solid var(--win-border); border-radius: var(--win-radius); box-shadow: 4px 4px 16px rgba(0,0,0,0.6); overflow: hidden; }
@@ -310,7 +345,7 @@ body.dark-mode .day.today { background: #4db8ff; border-color: #4db8ff; color: #
 .dialog-buttons { display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; }
 .dialog-buttons button { flex: 1; }
 
-.events-list { list-style: none; max-height: 120px; overflow-y: auto; margin-bottom: 10px; border: 1px solid var(--day-border); background: var(--day-bg); border-radius: 3px; }
+.events-list { list-style: none; max-height: 110px; overflow-y: auto; margin-bottom: 10px; border: 1px solid var(--day-border); background: var(--day-bg); border-radius: 3px; }
 .events-list li { display: flex; justify-content: space-between; align-items: center; padding: 6px; border-bottom: 1px solid var(--day-border); font-size: 12px; cursor: pointer; color: var(--text-color); }
 .events-list li:hover { background: var(--day-hover); }
 .events-list li.done span:not(.del) { text-decoration: line-through; opacity: 0.6; }
@@ -382,7 +417,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
   width: 32px; height: 32px; background: #fff3b0; border: 2px solid white; border-radius: 4px;
   display: flex; align-items: center; justify-content: center; font-size: 18px;
 }
-.start-columns { display: flex; min-height: 230px; }
+.start-columns { display: flex; min-height: 250px; }
 .start-left {
   flex: 1.15; background: #ffffff; color: #000; padding: 6px;
   display: flex; flex-direction: column; gap: 2px; border-right: 1px solid #95bdee;
@@ -392,7 +427,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
   display: flex; flex-direction: column; gap: 2px;
 }
 .sm-item {
-  display: flex; align-items: center; gap: 7px; padding: 6px 6px; border-radius: 3px;
+  display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 3px;
   cursor: pointer; font-size: 11px; line-height: 1.2;
 }
 .start-left .sm-item:hover { background: #2f71cd; color: #fff; }
@@ -430,50 +465,6 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 }
 .bsod h1 { background: #aaaaaa; color: #0000aa; padding: 2px 10px; margin-bottom: 20px; font-size: 18px; }
 .bsod p { max-width: 600px; line-height: 1.5; margin-bottom: 20px; font-size: 14px; }
-
-/* Трекер привычек и Финансы */
-.habit-row {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 6px; border-bottom: 1px solid var(--day-border); gap: 6px; font-size: 11px;
-}
-.habit-name { flex: 1; font-weight: 600; color: var(--text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.habit-days { display: flex; gap: 3px; }
-.habit-day-btn {
-  width: 22px; height: 22px; border: 1px solid var(--day-border); border-radius: 3px;
-  background: var(--day-bg); color: var(--text-muted); font-size: 9px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; font-weight: bold;
-}
-.habit-day-btn.done { background: #2b822b; color: white; border-color: #1d5e1d; }
-.habit-streak { font-weight: bold; color: #e67e00; min-width: 32px; text-align: right; font-size: 11px; }
-
-.fin-card {
-  background: var(--day-bg); border: 1px solid var(--day-border); border-radius: 4px;
-  padding: 8px; margin-bottom: 8px; color: var(--text-color);
-}
-.fin-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
-.fin-box { padding: 6px 4px; border: 1px solid var(--day-border); border-radius: 3px; background: rgba(0,0,0,0.03); }
-.fin-box small { display: block; font-size: 10px; color: var(--text-muted); }
-.fin-box b { font-size: 13px; }
-.fin-plus { color: #1e9e3e; }
-.fin-minus { color: #d40000; }
-.fin-list { list-style: none; max-height: 130px; overflow-y: auto; border: 1px solid var(--day-border); background: var(--day-bg); border-radius: 3px; }
-.fin-list li { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--day-border); font-size: 11px; color: var(--text-color); }
-
-
-/* Заработок в ячейке календаря */
-.day { justify-content: flex-start; padding-top: 3px; }
-.day-earn {
-  font-size: 9px; font-weight: 700; color: #1e9e3e; line-height: 1.05;
-  margin-top: 1px; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
-.day.today .day-earn { color: #005a00; }
-.event-dots { bottom: 3px; }
-@media (max-width: 440px) {
-  .day { height: 44px; padding-top: 2px; }
-  .day-earn { font-size: 8px; }
-}
-
 </style>
 </head>
 <body>
@@ -508,10 +499,10 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
 
   <div class="win-tabs">
     <div class="win-tab active" data-tab="calendar">📅 Календарь</div>
+    <div class="win-tab" data-tab="finance">💰 Финансы</div>
+    <div class="win-tab" data-tab="habits">✅ Привычки</div>
     <div class="win-tab" data-tab="notes">📝 Стикеры</div>
     <div class="win-tab" data-tab="calc">🧮 Калькулятор</div>
-    <div class="win-tab" data-tab="habits">✅ Привычки</div>
-    <div class="win-tab" data-tab="finance">💰 Финансы</div>
     <div class="win-tab" data-tab="saper">💣 Сапёр</div>
   </div>
   
@@ -584,37 +575,6 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
     </div>
   </div>
 
-  <!-- ВКЛАДКА СТИКЕРЫ -->
-  <div class="window-body" id="notes-view" style="display: none;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-      <span style="font-weight: 600; color: var(--accent);">Быстрые заметки (сохраняются автоматически):</span>
-      <button id="clear-notes-btn" class="xp-button" style="font-size: 10px; padding: 2px 6px;">Очистить</button>
-    </div>
-    <textarea id="sticky-textarea" class="sticky-pad" placeholder="Запишите сюда список покупок, идеи или важные мелочи..."></textarea>
-  </div>
-
-  <!-- ВКЛАДКА КАЛЬКУЛЯТОР -->
-  <div class="window-body" id="calc-view" style="display: none; align-items: center; justify-content: center;">
-    <div class="calc-wrap">
-      <div class="calc-display" id="calc-disp">0</div>
-      <div class="calc-grid" id="calc-grid"></div>
-    </div>
-  </div>
-
-  
-  <!-- ВКЛАДКА ПРИВЫЧКИ -->
-  <div class="window-body" id="habits-view" style="display: none;">
-    <div class="quick-add">
-      <input type="text" id="habit-input" placeholder="Новая привычка (например: Зарядка)...">
-      <button id="habit-add-btn" class="xp-button">+</button>
-    </div>
-    <div style="display:flex; justify-content:space-between; padding: 0 6px 4px 6px; font-size:10px; color:var(--text-muted); border-bottom:1px solid var(--day-border);">
-      <span>Привычка</span>
-      <span style="margin-right:38px;">Последние 7 дней</span>
-    </div>
-    <div id="habits-list" style="max-height: 240px; overflow-y: auto;"></div>
-  </div>
-
   <!-- ВКЛАДКА ФИНАНСЫ -->
   <div class="window-body" id="finance-view" style="display: none;">
     <div class="fin-card">
@@ -641,6 +601,36 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
     </div>
 
     <ul class="fin-list" id="fin-list"></ul>
+  </div>
+
+  <!-- ВКЛАДКА ПРИВЫЧКИ -->
+  <div class="window-body" id="habits-view" style="display: none;">
+    <div class="quick-add">
+      <input type="text" id="habit-input" placeholder="Новая привычка (например: Зарядка)...">
+      <button id="habit-add-btn" class="xp-button">+</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; padding: 0 6px 4px 6px; font-size:10px; color:var(--text-muted); border-bottom:1px solid var(--day-border);">
+      <span>Привычка</span>
+      <span style="margin-right:38px;">Последние 7 дней</span>
+    </div>
+    <div id="habits-list" style="max-height: 240px; overflow-y: auto;"></div>
+  </div>
+
+  <!-- ВКЛАДКА СТИКЕРЫ -->
+  <div class="window-body" id="notes-view" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+      <span style="font-weight: 600; color: var(--accent);">Быстрые заметки (сохраняются автоматически):</span>
+      <button id="clear-notes-btn" class="xp-button" style="font-size: 10px; padding: 2px 6px;">Очистить</button>
+    </div>
+    <textarea id="sticky-textarea" class="sticky-pad" placeholder="Запишите сюда список покупок, идеи или важные мелочи..."></textarea>
+  </div>
+
+  <!-- ВКЛАДКА КАЛЬКУЛЯТОР -->
+  <div class="window-body" id="calc-view" style="display: none; align-items: center; justify-content: center;">
+    <div class="calc-wrap">
+      <div class="calc-display" id="calc-disp">0</div>
+      <div class="calc-grid" id="calc-grid"></div>
+    </div>
   </div>
 
   <!-- ВКЛАДКА САПЁР -->
@@ -690,7 +680,15 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
       <div class="sm-sep"></div>
       <div class="sm-item" data-sm-tab="calendar">
         <span style="font-size:16px;">📅</span>
-        <div><b>Календарь</b><span class="sm-item-sub">Сетка и графики</span></div>
+        <div><b>Календарь</b><span class="sm-item-sub">Сетка и доходы</span></div>
+      </div>
+      <div class="sm-item" data-sm-tab="finance">
+        <span style="font-size:16px;">💰</span>
+        <div><b>Финансы</b><span class="sm-item-sub">Доходы и смены</span></div>
+      </div>
+      <div class="sm-item" data-sm-tab="habits">
+        <span style="font-size:16px;">✅</span>
+        <div><b>Трекер привычек</b><span class="sm-item-sub">Серии и прогресс</span></div>
       </div>
       <div class="sm-item" data-sm-tab="notes">
         <span style="font-size:16px;">📝</span>
@@ -699,14 +697,6 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
       <div class="sm-item" data-sm-tab="calc">
         <span style="font-size:16px;">🧮</span>
         <div><b>Калькулятор</b><span class="sm-item-sub">Расчёты и смены</span></div>
-      </div>
-      <div class="sm-item" data-sm-tab="habits">
-        <span style="font-size:16px;">✅</span>
-        <div><b>Трекер привычек</b><span class="sm-item-sub">Серии и прогресс</span></div>
-      </div>
-      <div class="sm-item" data-sm-tab="finance">
-        <span style="font-size:16px;">💰</span>
-        <div><b>Счётчик доходов</b><span class="sm-item-sub">Смены и бюджет</span></div>
       </div>
       <div class="sm-item" data-sm-tab="saper">
         <span style="font-size:16px;">💣</span>
@@ -754,7 +744,7 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
   </div>
 </div>
 
-<!-- Диалог событий -->
+<!-- Диалог событий и дохода за день -->
 <div class="overlay" id="overlay">
   <div class="dialog">
     <div class="titlebar">
@@ -763,11 +753,13 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
     </div>
     <div class="dialog-body">
       <div class="dialog-date" id="dialog-date"></div>
-      <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; padding:6px; background:rgba(30,158,62,0.08); border:1px solid var(--day-border); border-radius:3px;">
-        <label style="margin:0; font-weight:600; color:#1e9e3e; white-space:nowrap;">💰 Заработок (₽):</label>
+      
+      <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; padding:6px; background:rgba(30,158,62,0.1); border:1px solid var(--day-border); border-radius:3px;">
+        <label style="margin:0; font-weight:600; color:#1e9e3e; white-space:nowrap;">💰 Доход за день (₽):</label>
         <input type="number" id="day-earning-input" placeholder="0" style="flex:1; padding:4px 6px; border:1px solid var(--day-border); border-radius:3px; background:var(--day-bg); color:var(--text-color); font-size:12px;">
-        <button class="xp-button" id="save-day-earning" style="padding:4px 8px; font-size:11px;">ОК</button>
+        <button class="xp-button" id="save-day-earning" style="padding:4px 10px; font-size:11px; font-weight:bold;">ОК</button>
       </div>
+
       <ul class="events-list" id="events-list"></ul>
       
       <div class="dialog-row">
@@ -814,7 +806,7 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
 </div>
 
 <script>
-/* СИНТЕЗАТОР ЗВУКОВ (Ленивая инициализация Web Audio API) */
+/* 1. СИНТЕЗАТОР ЗВУКОВ */
 let soundEnabled = localStorage.getItem('xp-sound') !== 'false';
 const soundBtn = document.getElementById('sound-toggle-btn');
 soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
@@ -868,35 +860,19 @@ function playSound(type) {
   }
 }
 
-/* ПРАЗДНИКИ И ПАМЯТНЫЕ ДАТЫ РОССИИ (ММ-ДД) */
+/* 2. ПРАЗДНИКИ РОССИИ */
 const RU_HOLIDAYS = {
-  '01-01': 'Новый год',
-  '01-02': 'Новогодние каникулы',
-  '01-03': 'Новогодние каникулы',
-  '01-04': 'Новогодние каникулы',
-  '01-05': 'Новогодние каникулы',
-  '01-06': 'Новогодние каникулы',
-  '01-07': 'Рождество Христово',
-  '01-08': 'Новогодние каникулы',
-  '02-23': 'День защитника Отечества',
-  '03-08': 'Международный женский день',
-  '05-01': 'Праздник Весны и Труда',
-  '05-09': 'День Победы',
-  '06-12': 'День России',
-  '11-04': 'День народного единства'
+  '01-01': 'Новый год', '01-02': 'Новогодние каникулы', '01-03': 'Новогодние каникулы',
+  '01-04': 'Новогодние каникулы', '01-05': 'Новогодние каникулы', '01-06': 'Новогодние каникулы',
+  '01-07': 'Рождество Христово', '01-08': 'Новогодние каникулы', '02-23': 'День защитника Отечества',
+  '03-08': 'Международный женский день', '05-01': 'Праздник Весны и Труда', '05-09': 'День Победы',
+  '06-12': 'День России', '11-04': 'День народного единства'
 };
-
 const RU_MEMORABLE = {
-  '01-25': 'Татьянин день (День студента)',
-  '02-14': 'День святого Валентина',
-  '04-12': 'День космонавтики',
-  '06-01': 'День защиты детей',
-  '07-08': 'День семьи, любви и верности',
-  '09-01': 'День знаний',
-  '10-05': 'День учителя',
-  '12-31': 'Канун Нового года'
+  '01-25': 'Татьянин день (День студента)', '02-14': 'День святого Валентина', '04-12': 'День космонавтики',
+  '06-01': 'День защиты детей', '07-08': 'День семьи, любви и верности', '09-01': 'День знаний',
+  '10-05': 'День учителя', '12-31': 'Канун Нового года'
 };
-
 function getHolidayInfo(m, d) {
   const md = `${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   if (RU_HOLIDAYS[md]) return { name: RU_HOLIDAYS[md], isOfficial: true };
@@ -904,7 +880,7 @@ function getHolidayInfo(m, d) {
   return null;
 }
 
-/* ЧАСЫ И ТАЙМЕР ПОМОДОРО */
+/* 3. ЧАСЫ И ПОМОДОРО */
 function updateClock() {
   const now = new Date();
   const str = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -956,7 +932,7 @@ if ("Notification" in window && Notification.permission !== "granted" && Notific
   Notification.requestPermission();
 }
 
-/* УПРАВЛЕНИЕ ОКНОМ, ПАНЕЛЬЮ ЗАДАЧ И МЕНЮ ПУСК */
+/* 4. ОКНО, ПАНЕЛЬ ЗАДАЧ И МЕНЮ ПУСК */
 const mainWindow = document.getElementById('main-window');
 const taskbarCalBtn = document.getElementById('taskbar-cal-btn');
 const startBtn = document.getElementById('start-btn');
@@ -988,7 +964,7 @@ document.getElementById('main-close-btn').onclick = () => {
   document.getElementById('bsod').style.display = 'flex';
 };
 
-/* ТЕМЫ ОФОРМЛЕНИЯ */
+/* 5. ТЕМЫ ОФОРМЛЕНИЯ */
 const themeBtn = document.getElementById('theme-btn');
 const themeMenu = document.getElementById('theme-menu');
 const body = document.body;
@@ -1010,6 +986,9 @@ themeBtn.onclick = (e) => { e.stopPropagation(); themeMenu.classList.toggle('sho
 document.querySelectorAll('.theme-option').forEach(opt => {
   opt.onclick = () => { applyTheme(opt.dataset.theme); themeMenu.classList.remove('show'); playSound('click'); };
 });
+
+const dpPopup = document.getElementById('date-picker-popup');
+const monthLabel = document.getElementById('month-label');
 
 document.addEventListener('click', (e) => {
   if (!themeMenu.contains(e.target) && e.target !== themeBtn) themeMenu.classList.remove('show');
@@ -1033,13 +1012,13 @@ darkModeBtn.onclick = () => {
   playSound('click');
 };
 
-/* ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК */
+/* 6. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК И МЕНЮ ПУСК */
 const views = {
   calendar: document.getElementById('calendar-view'),
+  finance: document.getElementById('finance-view'),
+  habits: document.getElementById('habits-view'),
   notes: document.getElementById('notes-view'),
   calc: document.getElementById('calc-view'),
-  habits: document.getElementById('habits-view'),
-  finance: document.getElementById('finance-view'),
   saper: document.getElementById('minesweeper-view')
 };
 function switchTab(target) {
@@ -1049,12 +1028,13 @@ function switchTab(target) {
   views[target].style.display = 'flex';
   if (target === 'saper') initSaper();
   else clearInterval(msTimerInt);
+  if (target === 'finance') renderFinance();
+  if (target === 'habits') renderHabits();
 }
 document.querySelectorAll('.win-tab').forEach(tab => {
   tab.onclick = () => { playSound('click'); switchTab(tab.dataset.tab); };
 });
 
-/* ОБРАБОТКА ПУНКТОВ МЕНЮ ПУСК */
 document.querySelectorAll('[data-sm-tab]').forEach(item => {
   item.onclick = () => {
     playSound('click');
@@ -1096,10 +1076,7 @@ document.querySelectorAll('[data-sm-action]').forEach(item => {
   };
 });
 
-document.getElementById('sm-restart').onclick = () => {
-  playSound('click');
-  location.reload();
-};
+document.getElementById('sm-restart').onclick = () => { playSound('click'); location.reload(); };
 document.getElementById('sm-shutdown').onclick = () => {
   startMenu.classList.remove('show');
   startBtn.classList.remove('active');
@@ -1107,27 +1084,22 @@ document.getElementById('sm-shutdown').onclick = () => {
   document.getElementById('bsod').style.display = 'flex';
 };
 
-/* КАЛЬКУЛЯТОР */
+/* 7. КАЛЬКУЛЯТОР И СТИКЕРЫ */
 const calcDisp = document.getElementById('calc-disp');
 const calcGrid = document.getElementById('calc-grid');
 let calcVal = '0', calcPrev = null, calcOp = null, calcReset = false;
-const CALC_KEYS = ['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'];
-
-CALC_KEYS.forEach(k => {
+['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'].forEach(k => {
   const btn = document.createElement('button');
   btn.className = 'xp-button calc-btn' + ('/*-+C='.includes(k) ? ' op' : '');
   btn.textContent = k;
   btn.onclick = () => {
     playSound('click');
-    if (k === 'C') {
-      calcVal = '0'; calcPrev = null; calcOp = null; calcReset = false;
-    } else if ('0123456789'.includes(k)) {
+    if (k === 'C') { calcVal = '0'; calcPrev = null; calcOp = null; calcReset = false; }
+    else if ('0123456789'.includes(k)) {
       if (calcVal === '0' || calcReset) { calcVal = k; calcReset = false; }
       else if (calcVal.length < 14) calcVal += k;
     } else if ('/*-+'.includes(k)) {
-      calcPrev = parseFloat(calcVal);
-      calcOp = k;
-      calcReset = true;
+      calcPrev = parseFloat(calcVal); calcOp = k; calcReset = true;
     } else if (k === '=' && calcOp !== null && calcPrev !== null) {
       const cur = parseFloat(calcVal);
       let res = 0;
@@ -1135,15 +1107,13 @@ CALC_KEYS.forEach(k => {
       else if (calcOp === '-') res = calcPrev - cur;
       else if (calcOp === '*') res = calcPrev * cur;
       else if (calcOp === '/') res = cur === 0 ? 'Ошибка' : +(calcPrev / cur).toFixed(8);
-      calcVal = String(res);
-      calcPrev = null; calcOp = null; calcReset = true;
+      calcVal = String(res); calcPrev = null; calcOp = null; calcReset = true;
     }
     calcDisp.textContent = calcVal;
   };
   calcGrid.appendChild(btn);
 });
 
-/* СТИКЕРЫ */
 const stickyArea = document.getElementById('sticky-textarea');
 stickyArea.value = localStorage.getItem('xp-sticky-notes') || '';
 stickyArea.addEventListener('input', () => localStorage.setItem('xp-sticky-notes', stickyArea.value));
@@ -1155,7 +1125,7 @@ document.getElementById('clear-notes-btn').onclick = () => {
   }
 };
 
-/* КАЛЕНДАРЬ И СОБЫТИЯ */
+/* 8. БАЗОВЫЕ ФУНКЦИИ КАЛЕНДАРЯ, ДОХОДОВ И СОБЫТИЙ */
 const now = new Date();
 let currentMonth = localStorage.getItem('xp-cal-month') !== null ? parseInt(localStorage.getItem('xp-cal-month')) : now.getMonth();
 let currentYear = localStorage.getItem('xp-cal-year') !== null ? parseInt(localStorage.getItem('xp-cal-year')) : now.getFullYear();
@@ -1164,7 +1134,6 @@ let editingId = null;
 let currentPanelView = 'day';
 let searchQuery = '';
 
-const monthLabel = document.getElementById('month-label');
 const daysContainer = document.getElementById('days');
 const overlay = document.getElementById('overlay');
 const dialogTitle = document.getElementById('dialog-title');
@@ -1181,182 +1150,13 @@ const searchInput = document.getElementById('search-input');
 const quickInput = document.getElementById('quick-input');
 const shiftSelect = document.getElementById('shift-select');
 const shiftStartDate = document.getElementById('shift-start-date');
+const dayEarningInput = document.getElementById('day-earning-input');
 
 const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MONTHS_SHORT = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
 
-function genId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-}
-
-function loadEvents() {
-  try {
-    const data = JSON.parse(localStorage.getItem('xp-calendar-events') || '{}');
-    let changed = false;
-    for (const dateStr in data) {
-      data[dateStr].forEach(ev => {
-        if (!ev.id) { ev.id = genId(); changed = true; }
-        if (!ev.completedDates) { ev.completedDates = []; changed = true; }
-        if (!ev.tag) { ev.tag = 'red'; changed = true; }
-      });
-    }
-    if (changed) saveEvents(data);
-    return data;
-  } catch {
-    return {};
-  }
-}
-
-function saveEvents(data) {
-  localStorage.setItem('xp-calendar-events', JSON.stringify(data));
-}
-
-function dateKey(y, m, d) {
-  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-}
-
-function isEventDoneOnDate(ev, dateStr) {
-  if (!ev.repeat || ev.repeat === 'none') return !!ev.done;
-  return Array.isArray(ev.completedDates) && ev.completedDates.includes(dateStr);
-}
-
-/* БЫСТРЫЙ ВЫБОР МЕСЯЦА И ГОДА */
-const dpPopup = document.getElementById('date-picker-popup');
-const dpYearLabel = document.getElementById('dp-year-label');
-const dpMonthsGrid = document.getElementById('dp-months-grid');
-let dpYear = currentYear;
-
-function renderDatePicker() {
-  dpYearLabel.textContent = dpYear;
-  dpMonthsGrid.innerHTML = '';
-  MONTHS_SHORT.forEach((mName, idx) => {
-    const btn = document.createElement('div');
-    btn.className = 'dp-month-btn' + (dpYear === currentYear && idx === currentMonth ? ' active' : '');
-    btn.textContent = mName;
-    btn.onclick = () => {
-      playSound('click');
-      currentYear = dpYear;
-      currentMonth = idx;
-      dpPopup.classList.remove('show');
-      
-/* ТРЕКЕР ПРИВЫЧЕК */
-const habitInput = document.getElementById('habit-input');
-const habitsListEl = document.getElementById('habits-list');
-
-function loadHabits() {
-  try { return JSON.parse(localStorage.getItem('xp-habits') || '[]'); } catch { return []; }
-}
-function saveHabits(list) {
-  localStorage.setItem('xp-habits', JSON.stringify(list));
-}
-
-function getLast7Days() {
-  const days = [];
-  const base = new Date();
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
-    days.push({
-      key: dateKey(d.getFullYear(), d.getMonth(), d.getDate()),
-      label: String(d.getDate()).padStart(2, '0')
-    });
-  }
-  return days;
-}
-
-function calcStreak(doneMap) {
-  let streak = 0;
-  const base = new Date();
-  for (let i = 0; i < 365; i++) {
-    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
-    const k = dateKey(d.getFullYear(), d.getMonth(), d.getDate());
-    if (doneMap[k]) streak++;
-    else if (i > 0) break;
-  }
-  return streak;
-}
-
-function renderHabits() {
-  const habits = loadHabits();
-  habitsListEl.innerHTML = '';
-  if (habits.length === 0) {
-    habitsListEl.innerHTML = '<div style="padding:15px; text-align:center; color:var(--text-muted); font-style:italic;">Добавьте первую привычку выше</div>';
-    return;
-  }
-  const last7 = getLast7Days();
-  habits.forEach((h, idx) => {
-    const row = document.createElement('div');
-    row.className = 'habit-row';
-
-    const nameEl = document.createElement('div');
-    nameEl.className = 'habit-name';
-    nameEl.textContent = h.name;
-    nameEl.title = h.name;
-
-    const daysWrap = document.createElement('div');
-    daysWrap.className = 'habit-days';
-    last7.forEach(dObj => {
-      const btn = document.createElement('button');
-      const isDone = !!(h.done && h.done[dObj.key]);
-      btn.className = 'habit-day-btn' + (isDone ? ' done' : '');
-      btn.textContent = isDone ? '✓' : dObj.label;
-      btn.title = dObj.key;
-      btn.onclick = () => {
-        playSound('click');
-        if (!h.done) h.done = {};
-        h.done[dObj.key] = !h.done[dObj.key];
-        saveHabits(habits);
-        renderHabits();
-      };
-      daysWrap.appendChild(btn);
-    });
-
-    const streakEl = document.createElement('div');
-    streakEl.className = 'habit-streak';
-    const st = calcStreak(h.done || {});
-    streakEl.textContent = st > 0 ? `🔥${st}` : '0';
-
-    const delBtn = document.createElement('button');
-    delBtn.className = 'del';
-    delBtn.style.cssText = 'background:#c33; color:white; border:none; border-radius:3px; padding:2px 5px; cursor:pointer; font-size:10px;';
-    delBtn.textContent = '×';
-    delBtn.onclick = () => {
-      playSound('click');
-      habits.splice(idx, 1);
-      saveHabits(habits);
-      renderHabits();
-    };
-
-    row.appendChild(nameEl);
-    row.appendChild(daysWrap);
-    row.appendChild(streakEl);
-    row.appendChild(delBtn);
-    habitsListEl.appendChild(row);
-  });
-}
-
-document.getElementById('habit-add-btn').onclick = () => {
-  const name = habitInput.value.trim();
-  if (!name) return;
-  playSound('click');
-  const habits = loadHabits();
-  habits.push({ id: genId(), name, done: {} });
-  saveHabits(habits);
-  habitInput.value = '';
-  renderHabits();
-};
-habitInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('habit-add-btn').click(); });
-
-/* СЧЁТЧИК ДОХОДОВ, ДНЕВНОЙ ЗАРАБОТОК И СМЕНЫ */
-const shiftRateInput = document.getElementById('shift-rate-input');
-const shiftCalcResult = document.getElementById('shift-calc-result');
-const finListEl = document.getElementById('fin-list');
-const dayEarningInput = document.getElementById('day-earning-input');
-
-shiftRateInput.value = localStorage.getItem('xp-shift-rate') || '';
-shiftRateInput.addEventListener('input', () => {
-  localStorage.setItem('xp-shift-rate', shiftRateInput.value);
-  renderFinance();
-});
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function dateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
 
 function loadDailyEarnings() {
   try { return JSON.parse(localStorage.getItem('xp-daily-earnings') || '{}'); } catch { return {}; }
@@ -1380,131 +1180,49 @@ function saveDayEarningAction() {
   renderCalendar();
   renderFinance();
 }
-
 document.getElementById('save-day-earning').onclick = saveDayEarningAction;
-dayEarningInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') saveDayEarningAction();
-});
+dayEarningInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDayEarningAction(); });
 
-function loadFinance() {
-  try { return JSON.parse(localStorage.getItem('xp-finance') || '[]'); } catch { return []; }
-}
-function saveFinance(list) {
-  localStorage.setItem('xp-finance', JSON.stringify(list));
-}
-
-function renderFinance() {
-  // Подсчёт рабочих смен за текущий открытый месяц календаря
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  let workShifts = 0;
-  for (let d = 1; d <= daysInMonth; d++) {
-    const st = getShiftType(new Date(currentYear, currentMonth, d));
-    if (st === 'work' || st === 'night') workShifts++;
-  }
-  const rate = parseFloat(shiftRateInput.value) || 0;
-  const shiftSalary = Math.round(workShifts * rate);
-  shiftCalcResult.textContent = `Смен: ${workShifts} = ${shiftSalary.toLocaleString('ru-RU')} ₽`;
-
-  const manualItems = loadFinance();
-  const dailyMap = loadDailyEarnings();
-  let totalIn = 0, totalOut = 0;
-  finListEl.innerHTML = '';
-
-  const combined = [];
-  manualItems.forEach((item, idx) => {
-    combined.push({ ...item, source: 'manual', realIdx: idx, sortKey: item.id || String(idx) });
-  });
-  Object.entries(dailyMap).forEach(([dateStr, amount]) => {
-    if (amount > 0) {
-      const [, m, d] = dateStr.split('-');
-      combined.push({
-        type: 'in',
-        amount,
-        desc: '📅 Заработок за день',
-        date: `${d}.${m}`,
-        dateKey: dateStr,
-        source: 'daily',
-        sortKey: dateStr
+function loadEvents() {
+  try {
+    const data = JSON.parse(localStorage.getItem('xp-calendar-events') || '{}');
+    let changed = false;
+    for (const dateStr in data) {
+      data[dateStr].forEach(ev => {
+        if (!ev.id) { ev.id = genId(); changed = true; }
+        if (!ev.completedDates) { ev.completedDates = []; changed = true; }
+        if (!ev.tag) { ev.tag = 'red'; changed = true; }
       });
     }
-  });
+    if (changed) saveEvents(data);
+    return data;
+  } catch { return {}; }
+}
+function saveEvents(data) { localStorage.setItem('xp-calendar-events', JSON.stringify(data)); }
 
-  if (combined.length === 0) {
-    finListEl.innerHTML = '<li style="justify-content:center; color:var(--text-muted); font-style:italic;">Записей пока нет</li>';
-  }
-
-  combined.slice().reverse().forEach((item) => {
-    if (item.type === 'in') totalIn += item.amount;
-    else totalOut += item.amount;
-
-    const li = document.createElement('li');
-    const left = document.createElement('span');
-    left.textContent = `${item.date} — ${item.desc}`;
-
-    const right = document.createElement('span');
-    right.style.display = 'flex';
-    right.style.alignItems = 'center';
-    right.style.gap = '6px';
-
-    const amt = document.createElement('b');
-    amt.className = item.type === 'in' ? 'fin-plus' : 'fin-minus';
-    amt.textContent = `${item.type === 'in' ? '+' : '-'}${item.amount.toLocaleString('ru-RU')} ₽`;
-
-    const del = document.createElement('button');
-    del.style.cssText = 'background:#c33; color:white; border:none; border-radius:3px; padding:1px 5px; cursor:pointer; font-size:10px;';
-    del.textContent = '×';
-    del.onclick = () => {
-      playSound('click');
-      if (item.source === 'manual') {
-        const list = loadFinance();
-        list.splice(item.realIdx, 1);
-        saveFinance(list);
-      } else if (item.source === 'daily') {
-        const map = loadDailyEarnings();
-        delete map[item.dateKey];
-        saveDailyEarnings(map);
-        renderCalendar();
-      }
-      renderFinance();
-    };
-
-    right.appendChild(amt);
-    right.appendChild(del);
-    li.appendChild(left);
-    li.appendChild(right);
-    finListEl.appendChild(li);
-  });
-
-  document.getElementById('fin-total-in').textContent = `${totalIn.toLocaleString('ru-RU')} ₽`;
-  document.getElementById('fin-total-out').textContent = `${totalOut.toLocaleString('ru-RU')} ₽`;
-  const bal = totalIn - totalOut;
-  const balEl = document.getElementById('fin-balance');
-  balEl.textContent = `${bal.toLocaleString('ru-RU')} ₽`;
-  balEl.className = bal >= 0 ? 'fin-plus' : 'fin-minus';
+function isEventDoneOnDate(ev, dateStr) {
+  if (!ev.repeat || ev.repeat === 'none') return !!ev.done;
+  return Array.isArray(ev.completedDates) && ev.completedDates.includes(dateStr);
 }
 
-document.getElementById('fin-add-btn').onclick = () => {
-  const amount = parseFloat(document.getElementById('fin-amount').value);
-  if (!amount || amount <= 0) return;
-  playSound('click');
-  const type = document.getElementById('fin-type').value;
-  const desc = document.getElementById('fin-desc').value.trim() || (type === 'in' ? 'Доход' : 'Расход');
-  const nowD = new Date();
-  const dateStr = `${String(nowD.getDate()).padStart(2, '0')}.${String(nowD.getMonth() + 1).padStart(2, '0')}`;
+/* БЫСТРЫЙ ВЫБОР МЕСЯЦА И ГОДА */
+const dpYearLabel = document.getElementById('dp-year-label');
+const dpMonthsGrid = document.getElementById('dp-months-grid');
+let dpYear = currentYear;
 
-  const items = loadFinance();
-  items.push({ id: genId(), type, amount, desc, date: dateStr });
-  saveFinance(items);
-
-  document.getElementById('fin-amount').value = '';
-  document.getElementById('fin-desc').value = '';
-  renderFinance();
-};
-
-renderHabits();
-renderFinance();
-
-renderCalendar();
+function renderDatePicker() {
+  dpYearLabel.textContent = dpYear;
+  dpMonthsGrid.innerHTML = '';
+  MONTHS_SHORT.forEach((mName, idx) => {
+    const btn = document.createElement('div');
+    btn.className = 'dp-month-btn' + (dpYear === currentYear && idx === currentMonth ? ' active' : '');
+    btn.textContent = mName;
+    btn.onclick = () => {
+      playSound('click');
+      currentYear = dpYear;
+      currentMonth = idx;
+      dpPopup.classList.remove('show');
+      renderCalendar();
     };
     dpMonthsGrid.appendChild(btn);
   });
@@ -1519,11 +1237,10 @@ monthLabel.onclick = (e) => {
 document.getElementById('dp-prev-year').onclick = (e) => { e.stopPropagation(); dpYear--; renderDatePicker(); };
 document.getElementById('dp-next-year').onclick = (e) => { e.stopPropagation(); dpYear++; renderDatePicker(); };
 
-/* БЫСТРОЕ ДОБАВЛЕНИЕ */
+/* БЫСТРОЕ ДОБАВЛЕНИЕ ЗАДАЧИ */
 document.getElementById('quick-btn').onclick = () => {
   const text = quickInput.value.trim();
   if (!text) return;
-  
   const now = new Date();
   let targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   let timeStr = '';
@@ -1534,7 +1251,6 @@ document.getElementById('quick-btn').onclick = () => {
     timeStr = `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
     eventText = eventText.replace(timeMatch[0], '').trim();
   }
-
   const dateMatch = eventText.match(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\b/);
   if (dateMatch) {
     const day = parseInt(dateMatch[1], 10);
@@ -1576,23 +1292,16 @@ function getEventsForDate(dateStr) {
   if (allEvents[dateStr]) {
     allEvents[dateStr].forEach(ev => result.push({ ...ev, originalDate: dateStr, instanceDate: dateStr }));
   }
-  
   const [y, m, d] = dateStr.split('-').map(Number);
   const currentDate = new Date(y, m - 1, d);
-  
   for (const [evDateStr, evList] of Object.entries(allEvents)) {
     if (evDateStr >= dateStr) continue; 
     const [ey, em, ed] = evDateStr.split('-').map(Number);
     const evDate = new Date(ey, em - 1, ed);
-
     evList.forEach(ev => {
-      if (ev.repeat === 'daily') {
-        result.push({ ...ev, originalDate: evDateStr, instanceDate: dateStr });
-      } else if (ev.repeat === 'weekly' && Math.round((currentDate - evDate) / (1000 * 60 * 60 * 24)) % 7 === 0) {
-        result.push({ ...ev, originalDate: evDateStr, instanceDate: dateStr });
-      } else if (ev.repeat === 'monthly' && currentDate.getDate() === evDate.getDate()) {
-        result.push({ ...ev, originalDate: evDateStr, instanceDate: dateStr });
-      }
+      if (ev.repeat === 'daily') result.push({ ...ev, originalDate: evDateStr, instanceDate: dateStr });
+      else if (ev.repeat === 'weekly' && Math.round((currentDate - evDate) / (1000 * 60 * 60 * 24)) % 7 === 0) result.push({ ...ev, originalDate: evDateStr, instanceDate: dateStr });
+      else if (ev.repeat === 'monthly' && currentDate.getDate() === evDate.getDate()) result.push({ ...ev, originalDate: evDateStr, instanceDate: dateStr });
     });
   }
   return result;
@@ -1601,7 +1310,6 @@ function getEventsForDate(dateStr) {
 function getShiftType(date) {
   const cycle = shiftSelect.value;
   if (cycle === 'none' || !shiftStartDate.value) return null;
-  
   const [sy, sm, sd] = shiftStartDate.value.split('-').map(Number);
   const start = new Date(sy, sm - 1, sd);
   const current = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -1610,8 +1318,7 @@ function getShiftType(date) {
 
   if (cycle === '5-2') {
     const hol = getHolidayInfo(date.getMonth(), date.getDate());
-    const isOfficialHoliday = hol && hol.isOfficial;
-    return (current.getDay() === 0 || current.getDay() === 6 || isOfficialHoliday) ? 'off' : 'work';
+    return (current.getDay() === 0 || current.getDay() === 6 || (hol && hol.isOfficial)) ? 'off' : 'work';
   }
   if (cycle === '2-2') return (diffDays % 4 <= 1) ? 'work' : 'off';
   if (cycle === '1-3') return (diffDays % 4 === 0) ? 'work' : 'off';
@@ -1636,7 +1343,7 @@ function renderCalendar() {
   if (startOffset < 0) startOffset = 6;
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const today = new Date();
-  const earnMap = typeof loadDailyEarnings === 'function' ? loadDailyEarnings() : {};
+  const earnMap = loadDailyEarnings();
 
   for (let i = 0; i < startOffset; i++) {
     const empty = document.createElement('div');
@@ -1658,13 +1365,12 @@ function renderCalendar() {
       const earnSpan = document.createElement('div');
       earnSpan.className = 'day-earn';
       earnSpan.textContent = earnVal >= 10000 ? `${+(earnVal / 1000).toFixed(1)}к` : `${earnVal}₽`;
-      earnSpan.title = `Заработок: ${earnVal.toLocaleString('ru-RU')} ₽`;
+      earnSpan.title = `Доход: ${earnVal.toLocaleString('ru-RU')} ₽`;
       cell.appendChild(earnSpan);
     }
 
     const cellDate = new Date(currentYear, currentMonth, d);
     const dayOfWeek = cellDate.getDay();
-
     if (dayOfWeek === 0 || dayOfWeek === 6) cell.classList.add('weekend');
 
     const hol = getHolidayInfo(currentMonth, d);
@@ -1709,7 +1415,7 @@ function renderCalendar() {
     daysContainer.appendChild(cell);
   }
   renderPanel();
-  if (typeof renderFinance === 'function') renderFinance();
+  renderFinance();
 }
 
 if (localStorage.getItem('xp-shift-cycle')) shiftSelect.value = localStorage.getItem('xp-shift-cycle');
@@ -1831,10 +1537,12 @@ function toggleDone(originalDateStr, eventId, instanceDateStr) {
 function openDialog(y, m, d) {
   selectedDate = dateKey(y, m, d);
   const hol = getHolidayInfo(m, d);
-  dialogTitle.textContent = hol ? hol.name : 'События';
+  dialogTitle.textContent = hol ? hol.name : 'События и доход';
   dialogDate.textContent = `${d} ${MONTHS[m].toLowerCase()} ${y}`;
+  
   const curEarn = loadDailyEarnings()[selectedDate];
-  document.getElementById('day-earning-input').value = curEarn ? curEarn : '';
+  dayEarningInput.value = curEarn ? curEarn : '';
+
   const now = new Date();
   eventTime.value = (y === now.getFullYear() && m === now.getMonth() && d === now.getDate()) 
     ? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` 
@@ -1847,7 +1555,6 @@ function openDialog(y, m, d) {
   renderEventList();
   renderCalendar();
   overlay.classList.add('active');
-  eventInput.focus();
 }
 
 function closeDialog() {
@@ -1868,9 +1575,7 @@ function renderEventList() {
     if (isEventDoneOnDate(item, selectedDate)) li.classList.add('done');
 
     const contentSpan = document.createElement('span');
-    contentSpan.style.display = 'flex';
-    contentSpan.style.alignItems = 'center';
-    contentSpan.style.gap = '6px';
+    contentSpan.style.cssText = 'display:flex; align-items:center; gap:6px;';
 
     const tagDot = document.createElement('span');
     tagDot.className = `tag-pill dot-${item.tag || 'red'}`;
@@ -1950,9 +1655,228 @@ function saveEventAction() {
   renderEventList();
   renderPanel();
   renderCalendar();
-  eventInput.focus();
 }
 
+/* 9. ФИНАНСЫ И СИНХРОНИЗАЦИЯ С ДНЕВНЫМ ЗАРАБОТКОМ */
+const shiftRateInput = document.getElementById('shift-rate-input');
+const shiftCalcResult = document.getElementById('shift-calc-result');
+const finListEl = document.getElementById('fin-list');
+
+shiftRateInput.value = localStorage.getItem('xp-shift-rate') || '';
+shiftRateInput.addEventListener('input', () => {
+  localStorage.setItem('xp-shift-rate', shiftRateInput.value);
+  renderFinance();
+});
+
+function loadFinance() {
+  try { return JSON.parse(localStorage.getItem('xp-finance') || '[]'); } catch { return []; }
+}
+function saveFinance(list) { localStorage.setItem('xp-finance', JSON.stringify(list)); }
+
+function renderFinance() {
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  let workShifts = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const st = getShiftType(new Date(currentYear, currentMonth, d));
+    if (st === 'work' || st === 'night') workShifts++;
+  }
+  const rate = parseFloat(shiftRateInput.value) || 0;
+  const shiftSalary = Math.round(workShifts * rate);
+  shiftCalcResult.textContent = `Смен: ${workShifts} = ${shiftSalary.toLocaleString('ru-RU')} ₽`;
+
+  const manualItems = loadFinance();
+  const dailyMap = loadDailyEarnings();
+  let totalIn = 0, totalOut = 0;
+  finListEl.innerHTML = '';
+
+  const combined = [];
+  manualItems.forEach((item, idx) => {
+    combined.push({ ...item, source: 'manual', realIdx: idx });
+  });
+  Object.entries(dailyMap).sort((a, b) => a[0].localeCompare(b[0])).forEach(([dateStr, amount]) => {
+    if (amount > 0) {
+      const [, m, d] = dateStr.split('-');
+      combined.push({
+        type: 'in',
+        amount,
+        desc: '📅 Доход за день',
+        date: `${d}.${m}`,
+        dateKey: dateStr,
+        source: 'daily'
+      });
+    }
+  });
+
+  if (combined.length === 0) {
+    finListEl.innerHTML = '<li style="justify-content:center; color:var(--text-muted); font-style:italic;">Записей пока нет</li>';
+  }
+
+  combined.slice().reverse().forEach((item) => {
+    if (item.type === 'in') totalIn += item.amount;
+    else totalOut += item.amount;
+
+    const li = document.createElement('li');
+    const left = document.createElement('span');
+    left.textContent = `${item.date} — ${item.desc}`;
+
+    const right = document.createElement('span');
+    right.style.cssText = 'display:flex; align-items:center; gap:6px;';
+
+    const amt = document.createElement('b');
+    amt.className = item.type === 'in' ? 'fin-plus' : 'fin-minus';
+    amt.textContent = `${item.type === 'in' ? '+' : '-'}${item.amount.toLocaleString('ru-RU')} ₽`;
+
+    const del = document.createElement('button');
+    del.style.cssText = 'background:#c33; color:white; border:none; border-radius:3px; padding:1px 5px; cursor:pointer; font-size:10px;';
+    del.textContent = '×';
+    del.onclick = () => {
+      playSound('click');
+      if (item.source === 'manual') {
+        const list = loadFinance();
+        list.splice(item.realIdx, 1);
+        saveFinance(list);
+      } else if (item.source === 'daily') {
+        const map = loadDailyEarnings();
+        delete map[item.dateKey];
+        saveDailyEarnings(map);
+        renderCalendar();
+      }
+      renderFinance();
+    };
+
+    right.appendChild(amt);
+    right.appendChild(del);
+    li.appendChild(left);
+    li.appendChild(right);
+    finListEl.appendChild(li);
+  });
+
+  document.getElementById('fin-total-in').textContent = `${totalIn.toLocaleString('ru-RU')} ₽`;
+  document.getElementById('fin-total-out').textContent = `${totalOut.toLocaleString('ru-RU')} ₽`;
+  const bal = totalIn - totalOut;
+  const balEl = document.getElementById('fin-balance');
+  balEl.textContent = `${bal.toLocaleString('ru-RU')} ₽`;
+  balEl.className = bal >= 0 ? 'fin-plus' : 'fin-minus';
+}
+
+document.getElementById('fin-add-btn').onclick = () => {
+  const amount = parseFloat(document.getElementById('fin-amount').value);
+  if (!amount || amount <= 0) return;
+  playSound('click');
+  const type = document.getElementById('fin-type').value;
+  const desc = document.getElementById('fin-desc').value.trim() || (type === 'in' ? 'Доход' : 'Расход');
+  const nowD = new Date();
+  const dateStr = `${String(nowD.getDate()).padStart(2, '0')}.${String(nowD.getMonth() + 1).padStart(2, '0')}`;
+
+  const items = loadFinance();
+  items.push({ id: genId(), type, amount, desc, date: dateStr });
+  saveFinance(items);
+
+  document.getElementById('fin-amount').value = '';
+  document.getElementById('fin-desc').value = '';
+  renderFinance();
+};
+
+/* 10. ТРЕКЕР ПРИВЫЧЕК */
+const habitInput = document.getElementById('habit-input');
+const habitsListEl = document.getElementById('habits-list');
+
+function loadHabits() { try { return JSON.parse(localStorage.getItem('xp-habits') || '[]'); } catch { return []; } }
+function saveHabits(list) { localStorage.setItem('xp-habits', JSON.stringify(list)); }
+
+function getLast7Days() {
+  const days = [];
+  const base = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+    days.push({ key: dateKey(d.getFullYear(), d.getMonth(), d.getDate()), label: String(d.getDate()).padStart(2, '0') });
+  }
+  return days;
+}
+
+function calcStreak(doneMap) {
+  let streak = 0;
+  const base = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+    const k = dateKey(d.getFullYear(), d.getMonth(), d.getDate());
+    if (doneMap[k]) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+function renderHabits() {
+  const habits = loadHabits();
+  habitsListEl.innerHTML = '';
+  if (habits.length === 0) {
+    habitsListEl.innerHTML = '<div style="padding:15px; text-align:center; color:var(--text-muted); font-style:italic;">Добавьте первую привычку выше</div>';
+    return;
+  }
+  const last7 = getLast7Days();
+  habits.forEach((h, idx) => {
+    const row = document.createElement('div');
+    row.className = 'habit-row';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'habit-name';
+    nameEl.textContent = h.name;
+    nameEl.title = h.name;
+
+    const daysWrap = document.createElement('div');
+    daysWrap.className = 'habit-days';
+    last7.forEach(dObj => {
+      const btn = document.createElement('button');
+      const isDone = !!(h.done && h.done[dObj.key]);
+      btn.className = 'habit-day-btn' + (isDone ? ' done' : '');
+      btn.textContent = isDone ? '✓' : dObj.label;
+      btn.title = dObj.key;
+      btn.onclick = () => {
+        playSound('click');
+        if (!h.done) h.done = {};
+        h.done[dObj.key] = !h.done[dObj.key];
+        saveHabits(habits);
+        renderHabits();
+      };
+      daysWrap.appendChild(btn);
+    });
+
+    const streakEl = document.createElement('div');
+    streakEl.className = 'habit-streak';
+    const st = calcStreak(h.done || {});
+    streakEl.textContent = st > 0 ? `🔥${st}` : '0';
+
+    const delBtn = document.createElement('button');
+    delBtn.style.cssText = 'background:#c33; color:white; border:none; border-radius:3px; padding:2px 5px; cursor:pointer; font-size:10px;';
+    delBtn.textContent = '×';
+    delBtn.onclick = () => {
+      playSound('click');
+      habits.splice(idx, 1);
+      saveHabits(habits);
+      renderHabits();
+    };
+
+    row.appendChild(nameEl);
+    row.appendChild(daysWrap);
+    row.appendChild(streakEl);
+    row.appendChild(delBtn);
+    habitsListEl.appendChild(row);
+  });
+}
+
+document.getElementById('habit-add-btn').onclick = () => {
+  const name = habitInput.value.trim();
+  if (!name) return;
+  playSound('click');
+  const habits = loadHabits();
+  habits.push({ id: genId(), name, done: {} });
+  saveHabits(habits);
+  habitInput.value = '';
+  renderHabits();
+};
+habitInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('habit-add-btn').click(); });
+
+/* 11. ФИЛЬТРЫ, ПОИСК, БЭКАП И .ICS */
 document.getElementById('btn-today-panel').onclick = function() {
   playSound('click'); currentPanelView = 'day'; this.classList.add('active');
   document.getElementById('btn-overdue').classList.remove('active');
@@ -1989,13 +1913,17 @@ document.getElementById('clear-search-btn').onclick = () => {
   renderPanel();
 };
 
-/* БЭКАП, ВОССТАНОВЛЕНИЕ И ЭКСПОРТ .ICS */
 document.getElementById('backup-btn').onclick = () => {
   playSound('click');
-  const data = JSON.stringify(loadEvents(), null, 2);
+  const backup = {
+    events: loadEvents(),
+    earnings: loadDailyEarnings(),
+    finance: loadFinance(),
+    habits: loadHabits()
+  };
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-  a.download = 'calendar-backup.json';
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+  a.download = 'calendar-xp-backup.json';
   a.click();
 };
 
@@ -2005,13 +1933,18 @@ document.getElementById('restore-file').onchange = (e) => {
   reader.onload = (ev) => {
     try {
       const data = JSON.parse(ev.target.result);
-      if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new Error();
-      saveEvents(data);
+      if (data.events) {
+        saveEvents(data.events);
+        if (data.earnings) saveDailyEarnings(data.earnings);
+        if (data.finance) saveFinance(data.finance);
+        if (data.habits) saveHabits(data.habits);
+      } else if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
+        saveEvents(data);
+      } else throw new Error();
       renderCalendar();
+      renderHabits();
       alert('Данные успешно восстановлены!');
-    } catch {
-      alert('Ошибка: неверный файл.');
-    }
+    } catch { alert('Ошибка: неверный файл.'); }
   };
   if (e.target.files[0]) reader.readAsText(e.target.files[0]);
 };
@@ -2021,19 +1954,14 @@ document.getElementById('ics-btn').onclick = () => {
   const events = loadEvents();
   let lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Calendar XP//RU'];
   let count = 0;
-
   for (const [dateStr, list] of Object.entries(events)) {
     const cleanDate = dateStr.replace(/-/g, '');
     list.forEach(ev => {
       count++;
       lines.push('BEGIN:VEVENT');
       lines.push(`UID:${ev.id}@calendar-xp.local`);
-      if (ev.time) {
-        const cleanTime = ev.time.replace(':', '') + '00';
-        lines.push(`DTSTART:${cleanDate}T${cleanTime}`);
-      } else {
-        lines.push(`DTSTART;VALUE=DATE:${cleanDate}`);
-      }
+      if (ev.time) lines.push(`DTSTART:${cleanDate}T${ev.time.replace(':', '')}00`);
+      else lines.push(`DTSTART;VALUE=DATE:${cleanDate}`);
       if (ev.repeat === 'daily') lines.push('RRULE:FREQ=DAILY');
       else if (ev.repeat === 'weekly') lines.push('RRULE:FREQ=WEEKLY');
       else if (ev.repeat === 'monthly') lines.push('RRULE:FREQ=MONTHLY');
@@ -2042,18 +1970,14 @@ document.getElementById('ics-btn').onclick = () => {
     });
   }
   lines.push('END:VCALENDAR');
-
-  if (count === 0) {
-    alert('Нет событий для экспорта!');
-    return;
-  }
+  if (count === 0) { alert('Нет событий для экспорта!'); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
   a.download = 'calendar-xp.ics';
   a.click();
 };
 
-/* УВЕДОМЛЕНИЯ */
+/* 12. УВЕДОМЛЕНИЯ И СКРЕПЫШ */
 let notified = new Set();
 function showToast(time, text) {
   playSound('notify');
@@ -2098,7 +2022,6 @@ document.getElementById('close-dialog').onclick = closeDialog;
 addBtn.onclick = saveEventAction;
 eventInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveEventAction(); });
 
-/* ПОМОЩНИК СКРЕПЫШ */
 const clippyBubble = document.getElementById('clippy-bubble');
 const clippyAvatar = document.getElementById('clippy-avatar');
 let clippyTimer = null;
@@ -2118,17 +2041,16 @@ clippyAvatar.onclick = () => {
     if (dStr < todayStr) list.forEach(ev => { if (!isEventDoneOnDate(ev, dStr)) overdueCount++; });
   }
   const tips = [
-    'Похоже, вы планируете дела. Попробуйте ввести «Завтра в 18:00 Спорт» в верхнюю строку!',
+    'Нажмите на любой день в сетке, чтобы записать доход — он сразу появится под числом и в «Финансах»!',
+    'Попробуйте ввести «Завтра в 18:00 Спорт» в верхнюю строку быстрого добавления.',
     'Кликните по названию месяца и года, чтобы быстро перепрыгнуть на нужный год.',
-    'Нажмите кнопку «В телефон (.ics)», чтобы перенести расписание в смартфон.',
     'Откройте меню «Пуск» внизу слева — там есть Калькулятор, Помодоро и быстрые настройки.',
     overdueCount > 0 ? `У вас есть просроченные задачи (${overdueCount} шт.). Нажмите кнопку «Просрочено»!` : 'Все задачи выполняются вовремя — отличная работа!'
   ];
-  const randomTip = tips[Math.floor(Math.random() * tips.length)];
-  showClippyTip(randomTip);
+  showClippyTip(tips[Math.floor(Math.random() * tips.length)]);
 };
 
-/* САПЁР СО СЛОЖНОСТЬЮ И РЕКОРДАМИ */
+/* 13. САПЁР */
 const msGrid = document.getElementById('ms-grid');
 const msFace = document.getElementById('ms-reset');
 const msMinesDisp = document.getElementById('ms-mines');
@@ -2137,12 +2059,7 @@ const msFlagModeBtn = document.getElementById('ms-flag-mode');
 const msDiffSelect = document.getElementById('ms-diff');
 const msBestDisp = document.getElementById('ms-best');
 
-const MS_LEVELS = {
-  easy: { rows: 8, cols: 8, mines: 10 },
-  medium: { rows: 12, cols: 12, mines: 20 },
-  hard: { rows: 15, cols: 15, mines: 35 }
-};
-
+const MS_LEVELS = { easy: { rows: 8, cols: 8, mines: 10 }, medium: { rows: 12, cols: 12, mines: 20 }, hard: { rows: 15, cols: 15, mines: 35 } };
 let msBoard = [], msRows = 8, msCols = 8, msMines = 10, msGameOver = false, msFlags = 0, msTimerInt = null, msTime = 0, msFlagMode = false;
 
 msDiffSelect.onchange = () => { playSound('click'); initSaper(); };
@@ -2154,8 +2071,7 @@ msFlagModeBtn.onclick = () => {
 };
 
 function updateBestScoreDisplay() {
-  const diff = msDiffSelect.value;
-  const best = localStorage.getItem(`xp-saper-best-${diff}`);
+  const best = localStorage.getItem(`xp-saper-best-${msDiffSelect.value}`);
   msBestDisp.textContent = best ? `Рекорд: ${best} сек` : 'Рекорд: —';
 }
 
@@ -2185,7 +2101,6 @@ function initSaper() {
       cell.onpointerdown = (e) => {
         if (msGameOver || msBoard[r][c].open) return;
         const isFlagAction = (e.button === 2) || msFlagMode;
-
         if (isFlagAction) { 
           playSound('click');
           if (!msTimerInt && !msBoard[r][c].flag) startTimer();
@@ -2195,17 +2110,13 @@ function initSaper() {
           msMinesDisp.textContent = String(Math.max(0, msMines - msFlags)).padStart(3, '0');
           return;
         }
-
         if (e.button === 0 && !msBoard[r][c].flag) {
           if (!msTimerInt) startTimer();
           if (!msBoard.some(row => row.some(cl => cl.mine))) {
             let p = 0;
             while (p < msMines) {
               let mr = Math.floor(Math.random() * msRows), mc = Math.floor(Math.random() * msCols);
-              if (!msBoard[mr][mc].mine && (mr !== r || mc !== c)) {
-                msBoard[mr][mc].mine = true;
-                p++;
-              }
+              if (!msBoard[mr][mc].mine && (mr !== r || mc !== c)) { msBoard[mr][mc].mine = true; p++; }
             }
             for (let i = 0; i < msRows; i++) {
               for (let j = 0; j < msCols; j++) {
@@ -2222,14 +2133,9 @@ function initSaper() {
             }
           }
           if (msBoard[r][c].mine) {
-            playSound('boom');
-            cell.textContent = '💣';
-            cell.style.background = 'red';
-            gameOver(false);
+            playSound('boom'); cell.textContent = '💣'; cell.style.background = 'red'; gameOver(false);
           } else {
-            playSound('click');
-            openCell(r, c);
-            checkWin();
+            playSound('click'); openCell(r, c); checkWin();
           }
         }
       };
@@ -2297,9 +2203,10 @@ function startTimer() {
 }
 msFace.onclick = () => { playSound('click'); initSaper(); };
 
+/* ЗАПУСК */
+renderHabits();
 renderCalendar();
-</script>
-<script>
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

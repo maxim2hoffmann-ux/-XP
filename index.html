@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0054e3">
-<title>Календарь XP</title>
+<title>Calendar XP</title>
 <style>
 :root {
   --bg-desktop: linear-gradient(180deg, #3a6ea5 0%, #2a5a8a 100%);
@@ -109,7 +109,6 @@ body.dark-mode .win-btn.close, body.win7 .win-btn.close { background: #e81123; c
 .win-btn.theme-toggle { width: auto; padding: 0 7px; background: linear-gradient(180deg, #aaa, #666); margin-right: 2px; color: white; white-space: nowrap; }
 body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { background: rgba(255,255,255,0.2); color: var(--text-color); }
 
-/* Адаптация шапки и отступов для узких мобильных экранов */
 @media (max-width: 440px) {
   body { padding: 6px 6px 42px 6px; }
   .titlebar { padding: 6px 6px; font-size: 12px; gap: 4px; }
@@ -135,12 +134,12 @@ body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { backgrou
 
 /* Вкладки окна */
 .win-tabs {
-  display: flex; background: rgba(0,0,0,0.05); border-bottom: 1px solid var(--day-border); padding: 4px 10px 0 10px; gap: 4px;
+  display: flex; background: rgba(0,0,0,0.05); border-bottom: 1px solid var(--day-border); padding: 4px 10px 0 10px; gap: 4px; overflow-x: auto;
 }
 .win-tab {
-  padding: 5px 12px; border: 1px solid var(--day-border); border-bottom: none;
+  padding: 5px 10px; border: 1px solid var(--day-border); border-bottom: none;
   border-radius: 4px 4px 0 0; background: var(--day-other); color: var(--text-color);
-  cursor: pointer; font-size: 11px; font-weight: 600; opacity: 0.8;
+  cursor: pointer; font-size: 11px; font-weight: 600; opacity: 0.8; white-space: nowrap;
 }
 .win-tab.active {
   background: var(--win-bg); opacity: 1; color: var(--accent);
@@ -233,7 +232,6 @@ body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { backgrou
 body.dark-mode .day.today { background: #4db8ff; border-color: #4db8ff; color: #000 !important; }
 .day.selected { border: 2px solid var(--accent); }
 
-/* Разноцветные точки событий */
 .event-dots { position: absolute; bottom: 4px; display: flex; gap: 2px; }
 .event-dot { width: 5px; height: 5px; border-radius: 50%; }
 .dot-red { background: #d40000; }
@@ -268,7 +266,7 @@ body.dark-mode .day.today { background: #4db8ff; border-color: #4db8ff; color: #
 
 .tag-pill { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 
-/* Стикеры (Заметки) */
+/* Стикеры */
 .sticky-pad {
   width: 100%; height: 280px; background: #fff9b1; color: #222;
   border: 1px solid #d4c86a; border-radius: 3px; padding: 12px;
@@ -276,6 +274,20 @@ body.dark-mode .day.today { background: #4db8ff; border-color: #4db8ff; color: #
   line-height: 1.5; resize: none; box-shadow: inset 0 2px 5px rgba(0,0,0,0.08);
 }
 .sticky-pad:focus { outline: none; border-color: #b5a638; }
+
+/* Калькулятор */
+.calc-wrap {
+  width: 240px; background: var(--win-bg); border: 1px solid var(--day-border);
+  border-radius: 4px; padding: 10px; box-shadow: inset 0 0 6px rgba(0,0,0,0.08);
+}
+.calc-display {
+  width: 100%; height: 36px; background: #fff; color: #000; border: 2px inset #ccc;
+  text-align: right; padding: 6px 8px; font-family: monospace; font-size: 18px;
+  margin-bottom: 8px; overflow: hidden;
+}
+.calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.calc-btn { padding: 8px 0; font-weight: bold; font-size: 13px; }
+.calc-btn.op { color: var(--weekend-color); }
 
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; }
 .overlay.active { display: flex; }
@@ -329,7 +341,7 @@ body.dark-mode .day.today { background: #4db8ff; border-color: #4db8ff; color: #
 }
 .clippy-avatar:hover { transform: scale(1.1); }
 
-/* Панель задач Windows XP */
+/* Панель задач и классическое меню Пуск */
 .taskbar {
   position: fixed; bottom: 0; left: 0; right: 0; height: 32px;
   background: linear-gradient(180deg, #245edb 0%, #3f8cf3 9%, #245edb 18%, #245edb 92%, #1941a5 100%);
@@ -345,6 +357,53 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
   font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px;
   box-shadow: 2px 0 5px rgba(0,0,0,0.3); text-shadow: 1px 1px 1px rgba(0,0,0,0.6);
 }
+.start-btn.active { background: linear-gradient(180deg, #256e25 0%, #1a4f1a 100%); box-shadow: inset 1px 1px 4px rgba(0,0,0,0.6); }
+
+.start-menu {
+  position: fixed; bottom: 32px; left: 2px; width: 320px; max-width: 96vw;
+  background: #fff; border: 2px solid #0054e3; border-radius: 8px 8px 0 0;
+  box-shadow: 4px -2px 15px rgba(0,0,0,0.5); z-index: 950;
+  display: none; flex-direction: column; overflow: hidden;
+}
+.start-menu.show { display: flex; }
+.start-header {
+  background: linear-gradient(180deg, #1b65cc 0%, #2b82ee 50%, #1655b5 100%);
+  padding: 8px 10px; display: flex; align-items: center; gap: 8px;
+  color: white; font-weight: bold; font-size: 13px; text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+  border-bottom: 2px solid #e68a00;
+}
+.start-user-icon {
+  width: 32px; height: 32px; background: #fff3b0; border: 2px solid white; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.start-columns { display: flex; min-height: 230px; }
+.start-left {
+  flex: 1.15; background: #ffffff; color: #000; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px; border-right: 1px solid #95bdee;
+}
+.start-right {
+  flex: 0.95; background: #d3e5fa; color: #0a246a; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.sm-item {
+  display: flex; align-items: center; gap: 7px; padding: 6px 6px; border-radius: 3px;
+  cursor: pointer; font-size: 11px; line-height: 1.2;
+}
+.start-left .sm-item:hover { background: #2f71cd; color: #fff; }
+.start-right .sm-item:hover { background: #2f71cd; color: #fff; }
+.sm-item-sub { font-size: 9px; opacity: 0.7; display: block; }
+.sm-sep { height: 1px; background: #d0d0d0; margin: 4px 2px; }
+.start-right .sm-sep { background: #a8c6ea; }
+.start-footer {
+  background: linear-gradient(180deg, #3c82e8 0%, #1f5ec4 100%);
+  padding: 6px 10px; display: flex; justify-content: flex-end; gap: 10px;
+}
+.sm-power-btn {
+  display: flex; align-items: center; gap: 5px; background: transparent; border: none;
+  color: white; font-size: 11px; cursor: pointer; padding: 3px 6px; border-radius: 3px;
+}
+.sm-power-btn:hover { background: rgba(255,255,255,0.2); }
+
 .taskbar-tasks { flex: 1; display: flex; padding: 0 8px; gap: 4px; }
 .taskbar-item {
   background: #3c81f3; color: white; border: 1px solid #1b4ea8; border-radius: 3px;
@@ -370,36 +429,37 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 <body>
 
 <div class="bsod" id="bsod" onclick="this.style.display='none'">
-  <h1>Windows XP</h1>
-  <p>Произошла фатальная ошибка 0E по адресу 0028:C0011E36. Текущее приложение будет закрыто.</p>
-  <p>* Нажмите в любом месте экрана, чтобы вернуться в Календарь XP.</p>
+  <h1>Calendar XP</h1>
+  <p>Произошла фатальная ошибка 0E по адресу 0028:C0011E36. Текущий сеанс работы будет завершён.</p>
+  <p>* Нажмите в любом месте экрана, чтобы вернуться в Calendar XP.</p>
 </div>
 
 <div class="window" id="main-window">
   <div class="titlebar">
     <div class="title-left">
-      <span class="title">📅 Календарь XP</span>
+      <span class="title">📅 Calendar XP</span>
       <span class="live-clock" id="live-clock">00:00</span>
       <span class="pomo-badge" id="pomo-timer" title="Клик: старт/пауза таймера (25 мин). Двойной клик: сброс">🍅 25:00</span>
     </div>
     <div class="window-buttons">
       <button class="win-btn" id="sound-toggle-btn" style="width:auto; padding:0 5px; font-size:10px;" title="Звуки">🔊</button>
       <button class="win-btn" id="dark-mode-btn" style="width:auto; padding:0 5px; font-size:10px; background:#333; color:white;" title="Ночной режим">🌙</button>
-      <button class="win-btn theme-toggle" id="theme-btn">XP ▼</button>
+      <button class="win-btn theme-toggle" id="theme-btn">Luna ▼</button>
       <button class="win-btn" id="min-btn" title="Свернуть">_</button>
       <button class="win-btn close" id="main-close-btn" title="Закрыть">×</button>
     </div>
     
     <div class="theme-menu" id="theme-menu">
-      <div class="theme-option" data-theme="luna">Классика XP</div>
+      <div class="theme-option" data-theme="luna">Классика Luna</div>
       <div class="theme-option" data-theme="royale">Тёмная Royale</div>
-      <div class="theme-option" data-theme="win7">Стекло Win 7</div>
+      <div class="theme-option" data-theme="win7">Стекло Aero</div>
     </div>
   </div>
 
   <div class="win-tabs">
     <div class="win-tab active" data-tab="calendar">📅 Календарь</div>
     <div class="win-tab" data-tab="notes">📝 Стикеры</div>
+    <div class="win-tab" data-tab="calc">🧮 Калькулятор</div>
     <div class="win-tab" data-tab="saper">💣 Сапёр</div>
   </div>
   
@@ -481,6 +541,14 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
     <textarea id="sticky-textarea" class="sticky-pad" placeholder="Запишите сюда список покупок, идеи или важные мелочи..."></textarea>
   </div>
 
+  <!-- ВКЛАДКА КАЛЬКУЛЯТОР -->
+  <div class="window-body" id="calc-view" style="display: none; align-items: center; justify-content: center;">
+    <div class="calc-wrap">
+      <div class="calc-display" id="calc-disp">0</div>
+      <div class="calc-grid" id="calc-grid"></div>
+    </div>
+  </div>
+
   <!-- ВКЛАДКА САПЁР -->
   <div class="window-body" id="minesweeper-view" style="display: none; align-items: center;">
     <div style="display: flex; justify-content: space-between; width: 100%; margin-bottom: 8px; gap: 5px; flex-wrap: wrap;">
@@ -509,14 +577,77 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
   <div class="clippy-avatar" id="clippy-avatar" title="Помощник Скрепыш">📎</div>
 </div>
 
+<!-- Классическое меню Пуск -->
+<div class="start-menu" id="start-menu">
+  <div class="start-header">
+    <div class="start-user-icon">📅</div>
+    <span>Calendar XP</span>
+  </div>
+  <div class="start-columns">
+    <div class="start-left">
+      <div class="sm-item" data-sm-action="new-task">
+        <span style="font-size:16px;">➕</span>
+        <div><b>Новая задача</b><span class="sm-item-sub">Добавить на сегодня</span></div>
+      </div>
+      <div class="sm-item" data-sm-action="pomo">
+        <span style="font-size:16px;">🍅</span>
+        <div><b>Таймер Помодоро</b><span class="sm-item-sub">Старт / пауза 25 мин</span></div>
+      </div>
+      <div class="sm-sep"></div>
+      <div class="sm-item" data-sm-tab="calendar">
+        <span style="font-size:16px;">📅</span>
+        <div><b>Календарь</b><span class="sm-item-sub">Сетка и графики</span></div>
+      </div>
+      <div class="sm-item" data-sm-tab="notes">
+        <span style="font-size:16px;">📝</span>
+        <div><b>Блокнот (Стикеры)</b><span class="sm-item-sub">Быстрые заметки</span></div>
+      </div>
+      <div class="sm-item" data-sm-tab="calc">
+        <span style="font-size:16px;">🧮</span>
+        <div><b>Калькулятор</b><span class="sm-item-sub">Расчёты и смены</span></div>
+      </div>
+      <div class="sm-item" data-sm-tab="saper">
+        <span style="font-size:16px;">💣</span>
+        <div><b>Сапёр</b><span class="sm-item-sub">Мини-игра</span></div>
+      </div>
+    </div>
+    <div class="start-right">
+      <div class="sm-item" data-sm-action="backup">
+        <span>💾</span> <b>Сохранить бэкап</b>
+      </div>
+      <div class="sm-item" data-sm-action="ics">
+        <span>📲</span> <b>В телефон (.ics)</b>
+      </div>
+      <div class="sm-sep"></div>
+      <div class="sm-item" data-sm-action="theme">
+        <span>🎨</span> <b>Сменить тему</b>
+      </div>
+      <div class="sm-item" data-sm-action="dark">
+        <span>🌙</span> <b>Ночной режим</b>
+      </div>
+      <div class="sm-item" data-sm-action="sound">
+        <span>🔊</span> <b>Звук вкл/выкл</b>
+      </div>
+      <div class="sm-sep"></div>
+      <div class="sm-item" data-sm-action="clippy">
+        <span>📎</span> <b>Совет Скрепыша</b>
+      </div>
+    </div>
+  </div>
+  <div class="start-footer">
+    <button class="sm-power-btn" id="sm-restart">🔄 Перезагрузка</button>
+    <button class="sm-power-btn" id="sm-shutdown">⏻ Выключение</button>
+  </div>
+</div>
+
 <!-- Панель задач -->
 <div class="taskbar">
   <button class="start-btn" id="start-btn">⊞ Пуск</button>
   <div class="taskbar-tasks">
-    <div class="taskbar-item active" id="taskbar-cal-btn">📅 Календарь XP</div>
+    <div class="taskbar-item active" id="taskbar-cal-btn">📅 Calendar XP</div>
   </div>
   <div class="taskbar-tray">
-    <span id="tray-holiday" title="Ближайший праздник">🇷🇺</span>
+    <span id="tray-holiday" title="Праздники РФ активны">🇷🇺</span>
     <span id="tray-clock">00:00</span>
   </div>
 </div>
@@ -576,7 +707,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 </div>
 
 <script>
-/* СИНТЕЗАТОР ЗВУКОВ WINDOWS XP (Ленивая инициализация Web Audio API) */
+/* СИНТЕЗАТОР ЗВУКОВ (Ленивая инициализация Web Audio API) */
 let soundEnabled = localStorage.getItem('xp-sound') !== 'false';
 const soundBtn = document.getElementById('sound-toggle-btn');
 soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
@@ -682,7 +813,7 @@ function renderPomo() {
   const s = String(pomoSeconds % 60).padStart(2, '0');
   pomoEl.textContent = `🍅 ${m}:${s}`;
 }
-pomoEl.onclick = () => {
+function togglePomo() {
   playSound('click');
   if (pomoInterval) {
     clearInterval(pomoInterval);
@@ -704,7 +835,8 @@ pomoEl.onclick = () => {
       }
     }, 1000);
   }
-};
+}
+pomoEl.onclick = togglePomo;
 pomoEl.ondblclick = () => {
   clearInterval(pomoInterval);
   pomoInterval = null;
@@ -717,9 +849,16 @@ if ("Notification" in window && Notification.permission !== "granted" && Notific
   Notification.requestPermission();
 }
 
-/* УПРАВЛЕНИЕ ОКНОМ И ПАНЕЛЬЮ ЗАДАЧ */
+/* УПРАВЛЕНИЕ ОКНОМ, ПАНЕЛЬЮ ЗАДАЧ И МЕНЮ ПУСК */
 const mainWindow = document.getElementById('main-window');
 const taskbarCalBtn = document.getElementById('taskbar-cal-btn');
+const startBtn = document.getElementById('start-btn');
+const startMenu = document.getElementById('start-menu');
+
+function restoreMainWindow() {
+  mainWindow.classList.remove('minimized');
+  taskbarCalBtn.classList.add('active');
+}
 
 document.getElementById('min-btn').onclick = () => {
   playSound('click');
@@ -731,11 +870,11 @@ taskbarCalBtn.onclick = () => {
   const isMin = mainWindow.classList.toggle('minimized');
   taskbarCalBtn.classList.toggle('active', !isMin);
 };
-document.getElementById('start-btn').onclick = () => {
+startBtn.onclick = (e) => {
+  e.stopPropagation();
   playSound('click');
-  mainWindow.classList.remove('minimized');
-  taskbarCalBtn.classList.add('active');
-  showClippyTip('Добро пожаловать в Windows XP! Выберите дату в календаре или введите задачу в верхней строке.');
+  const isOpen = startMenu.classList.toggle('show');
+  startBtn.classList.toggle('active', isOpen);
 };
 document.getElementById('main-close-btn').onclick = () => {
   playSound('boom');
@@ -755,8 +894,8 @@ function applyTheme(themeName) {
   const activeOpt = document.querySelector(`.theme-option[data-theme="${themeName}"]`);
   if (activeOpt) activeOpt.classList.add('active');
   if (themeName === 'royale') { body.classList.add('royale'); themeBtn.textContent = 'Royale ▼'; }
-  else if (themeName === 'win7') { body.classList.add('win7'); themeBtn.textContent = 'Win 7 ▼'; }
-  else { themeBtn.textContent = 'XP ▼'; }
+  else if (themeName === 'win7') { body.classList.add('win7'); themeBtn.textContent = 'Aero ▼'; }
+  else { themeBtn.textContent = 'Luna ▼'; }
   localStorage.setItem('xp-calendar-theme', themeName);
 }
 applyTheme(currentTheme);
@@ -764,9 +903,14 @@ themeBtn.onclick = (e) => { e.stopPropagation(); themeMenu.classList.toggle('sho
 document.querySelectorAll('.theme-option').forEach(opt => {
   opt.onclick = () => { applyTheme(opt.dataset.theme); themeMenu.classList.remove('show'); playSound('click'); };
 });
+
 document.addEventListener('click', (e) => {
   if (!themeMenu.contains(e.target) && e.target !== themeBtn) themeMenu.classList.remove('show');
   if (!dpPopup.contains(e.target) && e.target !== monthLabel) dpPopup.classList.remove('show');
+  if (!startMenu.contains(e.target) && e.target !== startBtn) {
+    startMenu.classList.remove('show');
+    startBtn.classList.remove('active');
+  }
 });
 
 const darkModeBtn = document.getElementById('dark-mode-btn');
@@ -786,19 +930,108 @@ darkModeBtn.onclick = () => {
 const views = {
   calendar: document.getElementById('calendar-view'),
   notes: document.getElementById('notes-view'),
+  calc: document.getElementById('calc-view'),
   saper: document.getElementById('minesweeper-view')
 };
+function switchTab(target) {
+  restoreMainWindow();
+  document.querySelectorAll('.win-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === target));
+  Object.values(views).forEach(v => v.style.display = 'none');
+  views[target].style.display = 'flex';
+  if (target === 'saper') initSaper();
+  else clearInterval(msTimerInt);
+}
 document.querySelectorAll('.win-tab').forEach(tab => {
-  tab.onclick = () => {
+  tab.onclick = () => { playSound('click'); switchTab(tab.dataset.tab); };
+});
+
+/* ОБРАБОТКА ПУНКТОВ МЕНЮ ПУСК */
+document.querySelectorAll('[data-sm-tab]').forEach(item => {
+  item.onclick = () => {
     playSound('click');
-    document.querySelectorAll('.win-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    Object.values(views).forEach(v => v.style.display = 'none');
-    const target = tab.dataset.tab;
-    views[target].style.display = 'flex';
-    if (target === 'saper') initSaper();
-    else clearInterval(msTimerInt);
+    startMenu.classList.remove('show');
+    startBtn.classList.remove('active');
+    switchTab(item.dataset.smTab);
   };
+});
+
+document.querySelectorAll('[data-sm-action]').forEach(item => {
+  item.onclick = () => {
+    startMenu.classList.remove('show');
+    startBtn.classList.remove('active');
+    const act = item.dataset.smAction;
+    if (act === 'new-task') {
+      playSound('click');
+      switchTab('calendar');
+      const t = new Date();
+      openDialog(t.getFullYear(), t.getMonth(), t.getDate());
+    } else if (act === 'pomo') {
+      restoreMainWindow();
+      togglePomo();
+    } else if (act === 'backup') {
+      document.getElementById('backup-btn').click();
+    } else if (act === 'ics') {
+      document.getElementById('ics-btn').click();
+    } else if (act === 'theme') {
+      playSound('click');
+      const order = ['luna', 'royale', 'win7'];
+      const next = order[(order.indexOf(currentTheme) + 1) % order.length];
+      applyTheme(next);
+    } else if (act === 'dark') {
+      darkModeBtn.click();
+    } else if (act === 'sound') {
+      soundBtn.click();
+    } else if (act === 'clippy') {
+      clippyAvatar.click();
+    }
+  };
+});
+
+document.getElementById('sm-restart').onclick = () => {
+  playSound('click');
+  location.reload();
+};
+document.getElementById('sm-shutdown').onclick = () => {
+  startMenu.classList.remove('show');
+  startBtn.classList.remove('active');
+  playSound('boom');
+  document.getElementById('bsod').style.display = 'flex';
+};
+
+/* КАЛЬКУЛЯТОР */
+const calcDisp = document.getElementById('calc-disp');
+const calcGrid = document.getElementById('calc-grid');
+let calcVal = '0', calcPrev = null, calcOp = null, calcReset = false;
+const CALC_KEYS = ['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'];
+
+CALC_KEYS.forEach(k => {
+  const btn = document.createElement('button');
+  btn.className = 'xp-button calc-btn' + ('/*-+C='.includes(k) ? ' op' : '');
+  btn.textContent = k;
+  btn.onclick = () => {
+    playSound('click');
+    if (k === 'C') {
+      calcVal = '0'; calcPrev = null; calcOp = null; calcReset = false;
+    } else if ('0123456789'.includes(k)) {
+      if (calcVal === '0' || calcReset) { calcVal = k; calcReset = false; }
+      else if (calcVal.length < 14) calcVal += k;
+    } else if ('/*-+'.includes(k)) {
+      calcPrev = parseFloat(calcVal);
+      calcOp = k;
+      calcReset = true;
+    } else if (k === '=' && calcOp !== null && calcPrev !== null) {
+      const cur = parseFloat(calcVal);
+      let res = 0;
+      if (calcOp === '+') res = calcPrev + cur;
+      else if (calcOp === '-') res = calcPrev - cur;
+      else if (calcOp === '*') res = calcPrev * cur;
+      else if (calcOp === '/') res = cur === 0 ? 'Ошибка' : +(calcPrev / cur).toFixed(8);
+      calcVal = String(res);
+      calcPrev = null; calcOp = null; calcReset = true;
+    }
+    calcDisp.textContent = calcVal;
+  };
+  calcGrid.appendChild(btn);
 });
 
 /* СТИКЕРЫ */
@@ -1496,7 +1729,7 @@ clippyAvatar.onclick = () => {
     'Похоже, вы планируете дела. Попробуйте ввести «Завтра в 18:00 Спорт» в верхнюю строку!',
     'Кликните по названию месяца и года, чтобы быстро перепрыгнуть на нужный год.',
     'Нажмите кнопку «В телефон (.ics)», чтобы перенести расписание в смартфон.',
-    'Устали от работы? Переключитесь на вкладку «Сапёр» сверху!',
+    'Откройте меню «Пуск» внизу слева — там есть Калькулятор, Помодоро и быстрые настройки.',
     overdueCount > 0 ? `У вас есть просроченные задачи (${overdueCount} шт.). Нажмите кнопку «Просрочено»!` : 'Все задачи выполняются вовремя — отличная работа!'
   ];
   const randomTip = tips[Math.floor(Math.random() * tips.length)];

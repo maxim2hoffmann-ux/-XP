@@ -459,6 +459,21 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 .fin-list { list-style: none; max-height: 130px; overflow-y: auto; border: 1px solid var(--day-border); background: var(--day-bg); border-radius: 3px; }
 .fin-list li { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--day-border); font-size: 11px; color: var(--text-color); }
 
+
+/* Заработок в ячейке календаря */
+.day { justify-content: flex-start; padding-top: 3px; }
+.day-earn {
+  font-size: 9px; font-weight: 700; color: #1e9e3e; line-height: 1.05;
+  margin-top: 1px; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
+.day.today .day-earn { color: #005a00; }
+.event-dots { bottom: 3px; }
+@media (max-width: 440px) {
+  .day { height: 44px; padding-top: 2px; }
+  .day-earn { font-size: 8px; }
+}
+
 </style>
 </head>
 <body>
@@ -748,6 +763,11 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
     </div>
     <div class="dialog-body">
       <div class="dialog-date" id="dialog-date"></div>
+      <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; padding:6px; background:rgba(30,158,62,0.08); border:1px solid var(--day-border); border-radius:3px;">
+        <label style="margin:0; font-weight:600; color:#1e9e3e; white-space:nowrap;">💰 Заработок (₽):</label>
+        <input type="number" id="day-earning-input" placeholder="0" style="flex:1; padding:4px 6px; border:1px solid var(--day-border); border-radius:3px; background:var(--day-bg); color:var(--text-color); font-size:12px;">
+        <button class="xp-button" id="save-day-earning" style="padding:4px 8px; font-size:11px;">ОК</button>
+      </div>
       <ul class="events-list" id="events-list"></ul>
       
       <div class="dialog-row">
@@ -1326,15 +1346,44 @@ document.getElementById('habit-add-btn').onclick = () => {
 };
 habitInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('habit-add-btn').click(); });
 
-/* СЧЁТЧИК ДОХОДОВ И СМЕН */
+/* СЧЁТЧИК ДОХОДОВ, ДНЕВНОЙ ЗАРАБОТОК И СМЕНЫ */
 const shiftRateInput = document.getElementById('shift-rate-input');
 const shiftCalcResult = document.getElementById('shift-calc-result');
 const finListEl = document.getElementById('fin-list');
+const dayEarningInput = document.getElementById('day-earning-input');
 
 shiftRateInput.value = localStorage.getItem('xp-shift-rate') || '';
 shiftRateInput.addEventListener('input', () => {
   localStorage.setItem('xp-shift-rate', shiftRateInput.value);
   renderFinance();
+});
+
+function loadDailyEarnings() {
+  try { return JSON.parse(localStorage.getItem('xp-daily-earnings') || '{}'); } catch { return {}; }
+}
+function saveDailyEarnings(map) {
+  localStorage.setItem('xp-daily-earnings', JSON.stringify(map));
+}
+
+function saveDayEarningAction() {
+  if (!selectedDate) return;
+  playSound('click');
+  const val = parseFloat(dayEarningInput.value);
+  const map = loadDailyEarnings();
+  if (val && val > 0) {
+    map[selectedDate] = Math.round(val * 100) / 100;
+  } else {
+    delete map[selectedDate];
+    dayEarningInput.value = '';
+  }
+  saveDailyEarnings(map);
+  renderCalendar();
+  renderFinance();
+}
+
+document.getElementById('save-day-earning').onclick = saveDayEarningAction;
+dayEarningInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') saveDayEarningAction();
 });
 
 function loadFinance() {
@@ -1356,16 +1405,35 @@ function renderFinance() {
   const shiftSalary = Math.round(workShifts * rate);
   shiftCalcResult.textContent = `Смен: ${workShifts} = ${shiftSalary.toLocaleString('ru-RU')} ₽`;
 
-  const items = loadFinance();
+  const manualItems = loadFinance();
+  const dailyMap = loadDailyEarnings();
   let totalIn = 0, totalOut = 0;
   finListEl.innerHTML = '';
 
-  if (items.length === 0) {
+  const combined = [];
+  manualItems.forEach((item, idx) => {
+    combined.push({ ...item, source: 'manual', realIdx: idx, sortKey: item.id || String(idx) });
+  });
+  Object.entries(dailyMap).forEach(([dateStr, amount]) => {
+    if (amount > 0) {
+      const [, m, d] = dateStr.split('-');
+      combined.push({
+        type: 'in',
+        amount,
+        desc: '📅 Заработок за день',
+        date: `${d}.${m}`,
+        dateKey: dateStr,
+        source: 'daily',
+        sortKey: dateStr
+      });
+    }
+  });
+
+  if (combined.length === 0) {
     finListEl.innerHTML = '<li style="justify-content:center; color:var(--text-muted); font-style:italic;">Записей пока нет</li>';
   }
 
-  items.slice().reverse().forEach((item, revIdx) => {
-    const realIdx = items.length - 1 - revIdx;
+  combined.slice().reverse().forEach((item) => {
     if (item.type === 'in') totalIn += item.amount;
     else totalOut += item.amount;
 
@@ -1387,8 +1455,16 @@ function renderFinance() {
     del.textContent = '×';
     del.onclick = () => {
       playSound('click');
-      items.splice(realIdx, 1);
-      saveFinance(items);
+      if (item.source === 'manual') {
+        const list = loadFinance();
+        list.splice(item.realIdx, 1);
+        saveFinance(list);
+      } else if (item.source === 'daily') {
+        const map = loadDailyEarnings();
+        delete map[item.dateKey];
+        saveDailyEarnings(map);
+        renderCalendar();
+      }
       renderFinance();
     };
 
@@ -1570,7 +1646,19 @@ function renderCalendar() {
   for (let d = 1; d <= daysInMonth; d++) {
     const cell = document.createElement('div');
     cell.className = 'day';
-    cell.textContent = d;
+    const numSpan = document.createElement('span');
+    numSpan.textContent = d;
+    cell.appendChild(numSpan);
+
+    const earnMap = loadDailyEarnings();
+    const earnVal = earnMap[dateKey(currentYear, currentMonth, d)];
+    if (earnVal && earnVal > 0) {
+      const earnSpan = document.createElement('div');
+      earnSpan.className = 'day-earn';
+      earnSpan.textContent = earnVal >= 10000 ? `${+(earnVal / 1000).toFixed(1)}к` : `${earnVal}₽`;
+      earnSpan.title = `Заработок: ${earnVal.toLocaleString('ru-RU')} ₽`;
+      cell.appendChild(earnSpan);
+    }
     const key = dateKey(currentYear, currentMonth, d);
     const cellDate = new Date(currentYear, currentMonth, d);
     const dayOfWeek = cellDate.getDay();
@@ -1743,6 +1831,8 @@ function openDialog(y, m, d) {
   const hol = getHolidayInfo(m, d);
   dialogTitle.textContent = hol ? hol.name : 'События';
   dialogDate.textContent = `${d} ${MONTHS[m].toLowerCase()} ${y}`;
+  const curEarn = loadDailyEarnings()[selectedDate];
+  document.getElementById('day-earning-input').value = curEarn ? curEarn : '';
   const now = new Date();
   eventTime.value = (y === now.getFullYear() && m === now.getMonth() && d === now.getDate()) 
     ? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` 

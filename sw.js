@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calendar-xp-v2';
+const CACHE_NAME = 'calendar-xp-v3';
 const ASSETS = [
   './',
   './index.html',

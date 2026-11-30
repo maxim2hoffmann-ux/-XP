@@ -1181,8 +1181,8 @@ function saveDayEarningAction(shouldClose = true) {
   renderFinance();
   if (shouldClose) closeDialog();
 }
-document.getElementById('save-day-earning').onclick = saveDayEarningAction;
-dayEarningInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDayEarningAction(); });
+document.getElementById('save-day-earning').onclick = () => saveDayEarningAction(true);
+dayEarningInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDayEarningAction(true); }); });
 
 function loadEvents() {
   try {
@@ -1629,11 +1629,23 @@ function renderEventList() {
 }
 
 function saveEventAction() {
+  if (!selectedDate) return;
+  const earnVal = parseFloat(dayEarningInput.value);
+  const curEarn = loadDailyEarnings()[selectedDate] || 0;
   const text = eventInput.value.trim();
+
+  if (!text) {
+    saveDayEarningAction(true);
+    return;
+  }
+
+  if ((earnVal || 0) !== curEarn) {
+    saveDayEarningAction(false);
+  }
+
   const time = eventTime.value;
   const tag = eventTag.value;
   const repeat = eventRepeat.value;
-  if (!text || !selectedDate) return;
 
   playSound('click');
   const events = loadEvents();
@@ -2210,7 +2222,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=9').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>

@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Calendar XP">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <title>Calendar XP</title>
 <style>
 :root {
@@ -475,6 +476,70 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 }
 .bsod h1 { background: #aaaaaa; color: #0000aa; padding: 2px 10px; margin-bottom: 20px; font-size: 18px; }
 .bsod p { max-width: 600px; line-height: 1.5; margin-bottom: 20px; font-size: 14px; }
+
+/* Windows Messenger XP (P2P Чат) */
+@keyframes xpNudge {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, -6px); }
+  30% { transform: translate(8px, 6px); }
+  45% { transform: translate(-7px, 5px); }
+  60% { transform: translate(7px, -5px); }
+  75% { transform: translate(-4px, 3px); }
+}
+.nudge-shake { animation: xpNudge 0.45s ease-in-out 2; }
+
+.msn-profile-bar {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  background: linear-gradient(180deg, #e3f0ff 0%, #c6dffb 100%);
+  border: 1px solid #7f9db9; border-radius: 4px; margin-bottom: 6px; color: #000;
+}
+body.dark-mode .msn-profile-bar, body.royale .msn-profile-bar {
+  background: rgba(255,255,255,0.08); color: var(--text-color); border-color: var(--day-border);
+}
+.msn-avatar {
+  width: 34px; height: 34px; border: 2px solid #fff; border-radius: 4px;
+  background: #fff3b0; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3); cursor: pointer; flex-shrink: 0; font-size: 18px;
+}
+.msn-room-box {
+  display: flex; gap: 4px; align-items: center; flex-wrap: wrap;
+  padding: 6px; border: 1px solid var(--day-border); border-radius: 4px;
+  background: var(--day-bg); margin-bottom: 6px; font-size: 11px;
+}
+.msn-users-strip {
+  display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; min-height: 22px;
+}
+.msn-user-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+  background: var(--day-bg); border: 1px solid var(--day-border); border-radius: 12px;
+  font-size: 10px; color: var(--text-color);
+}
+.msn-status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.st-online { background: #2ecc71; }
+.st-busy { background: #e74c3c; }
+.st-away { background: #f39c12; }
+
+.msn-chat-log {
+  height: 175px; overflow-y: auto; background: #fff; color: #000;
+  border: 1px solid #7f9db9; border-radius: 3px; padding: 6px 8px;
+  display: flex; flex-direction: column; gap: 5px; margin-bottom: 6px; font-size: 12px;
+}
+body.dark-mode .msn-chat-log { background: #181818; color: #e5e5e5; border-color: #444; }
+.msn-msg { line-height: 1.35; word-break: break-word; }
+.msn-msg-hdr { font-size: 10px; color: #555; font-weight: bold; }
+body.dark-mode .msn-msg-hdr { color: #999; }
+.msn-msg-sys { font-size: 11px; color: #0054e3; font-style: italic; text-align: center; }
+body.dark-mode .msn-msg-sys { color: #66b2ff; }
+.msn-event-card {
+  margin-top: 3px; padding: 5px 8px; background: #eef6ff; border-left: 3px solid #0054e3;
+  border-radius: 2px; font-size: 11px; color: #003399;
+}
+.msn-toolbar { display: flex; gap: 4px; margin-bottom: 5px; flex-wrap: wrap; }
+.msn-input-row { display: flex; gap: 5px; }
+.msn-input-row input {
+  flex: 1; padding: 6px 8px; border: 1px solid #7f9db9; border-radius: 3px;
+  background: var(--day-bg); color: var(--text-color); font-size: 12px;
+}
 </style>
 </head>
 <body>
@@ -513,6 +578,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
     <div class="win-tab" data-tab="habits"><i class="xp-ico" data-ico="check"></i> Привычки</div>
     <div class="win-tab" data-tab="notes"><i class="xp-ico" data-ico="note"></i> Стикеры</div>
     <div class="win-tab" data-tab="calc"><i class="xp-ico" data-ico="calc"></i> Калькулятор</div>
+    <div class="win-tab" data-tab="chat"><i class="xp-ico" data-ico="msn"></i> Чат</div>
     <div class="win-tab" data-tab="saper"><i class="xp-ico" data-ico="mine"></i> Сапёр</div>
   </div>
   
@@ -643,6 +709,50 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
     </div>
   </div>
 
+  <!-- ВКЛАДКА WINDOWS MESSENGER XP (P2P ЧАТ) -->
+  <div class="window-body" id="chat-view" style="display: none;">
+    <div class="msn-profile-bar">
+      <div class="msn-avatar" id="msn-my-avatar" title="Нажмите, чтобы сменить аватар">🐱</div>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; gap:4px; align-items:center;">
+          <input type="text" id="msn-nick-input" placeholder="Ваш никнейм" style="width:120px; padding:3px 5px; font-size:11px; font-weight:bold; border:1px solid #7f9db9; border-radius:2px;">
+          <select id="msn-status-select" style="padding:3px; font-size:11px; border:1px solid #7f9db9; border-radius:2px;">
+            <option value="online">В сети</option>
+            <option value="busy">Занят</option>
+            <option value="away">Отошёл</option>
+          </select>
+        </div>
+        <div id="msn-conn-status" style="font-size:10px; opacity:0.8; margin-top:2px;">Не подключено (создайте комнату или введите код)</div>
+      </div>
+    </div>
+
+    <div class="msn-room-box">
+      <button class="xp-button" id="msn-host-btn" style="font-weight:bold;">Создать комнату</button>
+      <span style="opacity:0.6;">или</span>
+      <input type="text" id="msn-room-input" placeholder="Код (напр. 4829)" maxlength="12" style="width:105px; padding:4px 6px; border:1px solid #7f9db9; border-radius:2px; background:var(--day-bg); color:var(--text-color); font-size:11px;">
+      <button class="xp-button" id="msn-join-btn">Войти</button>
+      <button class="xp-button" id="msn-copy-link-btn" style="display:none;" title="Скопировать ссылку-приглашение">Ссылка</button>
+      <button class="xp-button" id="msn-leave-btn" style="display:none; color:#c33;">Выйти</button>
+    </div>
+
+    <div class="msn-users-strip" id="msn-users-strip"></div>
+
+    <div class="msn-chat-log" id="msn-chat-log">
+      <div class="msn-msg-sys">Добро пожаловать в Windows Messenger XP! Первый нажавший «Создать комнату» становится сервером чата.</div>
+    </div>
+
+    <div class="msn-toolbar">
+      <button class="xp-button" id="msn-nudge-btn" style="font-size:11px; padding:3px 7px;" title="Потрясти окно собеседника">⚡ Потрясти окно</button>
+      <button class="xp-button" id="msn-share-day-btn" style="font-size:11px; padding:3px 7px;" title="Отправить выбранный день и смену в чат">📅 Отправить день</button>
+      <button class="xp-button" id="msn-clear-chat-btn" style="font-size:11px; padding:3px 7px; margin-left:auto;">Очистить</button>
+    </div>
+
+    <div class="msn-input-row">
+      <input type="text" id="msn-msg-input" placeholder="Написать сообщение в чат...">
+      <button class="xp-button" id="msn-send-btn" style="font-weight:bold;">Отправить</button>
+    </div>
+  </div>
+
   <!-- ВКЛАДКА САПЁР -->
   <div class="window-body" id="minesweeper-view" style="display: none; align-items: center;">
     <div style="display: flex; justify-content: space-between; width: 100%; margin-bottom: 8px; gap: 5px; flex-wrap: wrap;">
@@ -708,6 +818,10 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
         <i class="xp-ico lg" data-ico="calc"></i>
         <div><b>Калькулятор</b><span class="sm-item-sub">Расчёты и смены</span></div>
       </div>
+      <div class="sm-item" data-sm-tab="chat">
+        <i class="xp-ico lg" data-ico="msn"></i>
+        <div><b>Windows Messenger</b><span class="sm-item-sub">P2P чат и обмен сменами</span></div>
+      </div>
       <div class="sm-item" data-sm-tab="saper">
         <i class="xp-ico lg" data-ico="mine"></i>
         <div><b>Сапёр</b><span class="sm-item-sub">Мини-игра</span></div>
@@ -749,6 +863,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
     <div class="taskbar-item active" id="taskbar-cal-btn"><i class="xp-ico" data-ico="cal"></i> Calendar XP</div>
   </div>
   <div class="taskbar-tray">
+    <span id="tray-msn" title="Открыть Windows Messenger XP" style="cursor:pointer;"><i class="xp-ico" data-ico="msn"></i></span>
     <span id="tray-holiday" title="Праздники РФ активны"><i class="xp-ico" data-ico="flag_ru"></i></span>
     <span id="tray-clock">00:00</span>
   </div>
@@ -842,6 +957,7 @@ const XP_SVG = {
   flag_ru: '<svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="3.3" fill="#fff"/><rect x="1" y="6.3" width="14" height="3.4" fill="#0039a6"/><rect x="1" y="9.7" width="14" height="3.3" fill="#d52b1e"/><rect x="1" y="3" width="14" height="10" fill="none" stroke="#002266" stroke-width="0.7"/></svg>',
   shovel: '<svg viewBox="0 0 16 16"><path d="M10.5 2L14 5.5l-2 2-3.5-3.5 2-2z" fill="#ffb300" stroke="#6d4c41"/><line x1="9.5" y1="6.5" x2="5" y2="11" stroke="#8d6e63" stroke-width="1.9"/><path d="M2 14l2.2-4.2 2 2L2 14z" fill="#cfd8dc" stroke="#37474f"/></svg>',
   flag_red: '<svg viewBox="0 0 16 16"><line x1="4" y1="2" x2="4" y2="14" stroke="#222" stroke-width="1.6"/><polygon points="4.5,2.5 13,5 4.5,8.5" fill="#d40000" stroke="#7a0000" stroke-width="0.6"/></svg>',
+  msn: '<svg viewBox="0 0 16 16"><circle cx="10.5" cy="4.2" r="2.3" fill="#81d4fa" stroke="#01579b" stroke-width="0.9"/><path d="M7 12c0-2.2 1.6-3.6 3.6-3.6S14 9.8 14 12v1.5H7V12z" fill="#29b6f6" stroke="#01579b" stroke-width="0.9"/><circle cx="5.5" cy="5.2" r="2.5" fill="#a5d6a7" stroke="#1b5e20" stroke-width="0.9"/><path d="M1.5 13.5c0-2.4 1.8-4 4-4s4 1.6 4 4v1.5h-8v-1.5z" fill="#43a047" stroke="#1b5e20" stroke-width="0.9"/></svg>',
   bell: '<svg viewBox="0 0 16 16"><path d="M8 2a4 4 0 0 0-4 4v3.5L2.5 11v1h11v-1L12 9.5V6a4 4 0 0 0-4-4z" fill="#ffd54f" stroke="#8a6d00"/><circle cx="8" cy="13.5" r="1.3" fill="#b8860b"/></svg>'
 };
 
@@ -1066,6 +1182,7 @@ const views = {
   habits: document.getElementById('habits-view'),
   notes: document.getElementById('notes-view'),
   calc: document.getElementById('calc-view'),
+  chat: document.getElementById('chat-view'),
   saper: document.getElementById('minesweeper-view')
 };
 function switchTab(target) {
@@ -2266,6 +2383,342 @@ function startTimer() {
   }, 1000);
 }
 msFace.onclick = () => { playSound('click'); initSaper(); };
+
+/* 14. WINDOWS MESSENGER XP (P2P ЧАТ БЕЗ СЕРВЕРА: ХОСТ / КЛИЕНТ) */
+const MSN_AVATARS = ['🐱', '🐶', '🦆', '⚽', '♟️', '🚀', '🎸', '🦊'];
+let msnAvatarIdx = parseInt(localStorage.getItem('xp-msn-avatar') || '0', 10) % MSN_AVATARS.length;
+const msnAvatarEl = document.getElementById('msn-my-avatar');
+const msnNickInput = document.getElementById('msn-nick-input');
+const msnStatusSelect = document.getElementById('msn-status-select');
+const msnConnStatus = document.getElementById('msn-conn-status');
+const msnUsersStrip = document.getElementById('msn-users-strip');
+const msnChatLog = document.getElementById('msn-chat-log');
+const msnRoomInput = document.getElementById('msn-room-input');
+const msnHostBtn = document.getElementById('msn-host-btn');
+const msnJoinBtn = document.getElementById('msn-join-btn');
+const msnCopyLinkBtn = document.getElementById('msn-copy-link-btn');
+const msnLeaveBtn = document.getElementById('msn-leave-btn');
+const msnMsgInput = document.getElementById('msn-msg-input');
+
+msnAvatarEl.textContent = MSN_AVATARS[msnAvatarIdx];
+msnNickInput.value = localStorage.getItem('xp-msn-nick') || ('User_' + Math.floor(100 + Math.random() * 900));
+
+msnAvatarEl.onclick = () => {
+  playSound('click');
+  msnAvatarIdx = (msnAvatarIdx + 1) % MSN_AVATARS.length;
+  msnAvatarEl.textContent = MSN_AVATARS[msnAvatarIdx];
+  localStorage.setItem('xp-msn-avatar', msnAvatarIdx);
+  broadcastProfileUpdate();
+};
+msnNickInput.addEventListener('change', () => {
+  localStorage.setItem('xp-msn-nick', msnNickInput.value.trim() || 'User');
+  broadcastProfileUpdate();
+});
+msnStatusSelect.addEventListener('change', () => {
+  playSound('click');
+  broadcastProfileUpdate();
+});
+
+document.getElementById('tray-msn').onclick = () => {
+  playSound('click');
+  switchTab('chat');
+};
+
+let msnPeer = null;
+let msnIsHost = false;
+let msnRoomCode = '';
+let msnHostConn = null;
+let msnClientConns = new Map(); // peerId -> { conn, profile }
+let msnRoomPeers = [];
+
+function getMyMsnProfile() {
+  return {
+    id: msnPeer ? msnPeer.id : 'local',
+    nick: (msnNickInput.value.trim() || 'Гость').slice(0, 20),
+    avatar: MSN_AVATARS[msnAvatarIdx],
+    status: msnStatusSelect.value,
+    isHost: msnIsHost
+  };
+}
+
+function appendMsnSystem(text) {
+  const div = document.createElement('div');
+  div.className = 'msn-msg-sys';
+  div.textContent = text;
+  msnChatLog.appendChild(div);
+  msnChatLog.scrollTop = msnChatLog.scrollHeight;
+}
+
+function appendMsnMessage(msg) {
+  const div = document.createElement('div');
+  div.className = 'msn-msg';
+  const timeStr = msg.time || new Date().toTimeString().slice(0, 5);
+  const hdr = document.createElement('div');
+  hdr.className = 'msn-msg-hdr';
+  hdr.textContent = `${msg.avatar || '👤'} ${msg.nick} (${timeStr}):`;
+  div.appendChild(hdr);
+
+  const bodyDiv = document.createElement('div');
+  bodyDiv.textContent = msg.text;
+  div.appendChild(bodyDiv);
+
+  if (msg.card) {
+    const card = document.createElement('div');
+    card.className = 'msn-event-card';
+    card.textContent = msg.card;
+    div.appendChild(card);
+  }
+  msnChatLog.appendChild(div);
+  msnChatLog.scrollTop = msnChatLog.scrollHeight;
+}
+
+function triggerNudgeEffect(fromNick) {
+  playSound('boom');
+  mainWindow.classList.remove('nudge-shake');
+  void mainWindow.offsetWidth;
+  mainWindow.classList.add('nudge-shake');
+  appendMsnSystem(`⚡ ${fromNick} потряс(ла) ваше окно!`);
+}
+
+function renderMsnUsers(list) {
+  msnUsersStrip.innerHTML = '';
+  list.forEach(u => {
+    const pill = document.createElement('span');
+    pill.className = 'msn-user-pill';
+    const dot = document.createElement('span');
+    dot.className = 'msn-status-dot ' + (u.status === 'busy' ? 'st-busy' : u.status === 'away' ? 'st-away' : 'st-online');
+    pill.appendChild(dot);
+    pill.appendChild(document.createTextNode(`${u.avatar} ${u.nick}${u.isHost ? ' ★' : ''}`));
+    msnUsersStrip.appendChild(pill);
+  });
+}
+
+function updateMsnUiConnected(connected) {
+  msnHostBtn.style.display = connected ? 'none' : 'inline-block';
+  msnJoinBtn.style.display = connected ? 'none' : 'inline-block';
+  msnRoomInput.disabled = connected;
+  msnCopyLinkBtn.style.display = connected ? 'inline-block' : 'none';
+  msnLeaveBtn.style.display = connected ? 'inline-block' : 'none';
+}
+
+function hostBroadcast(packet, excludePeerId = null) {
+  msnClientConns.forEach((entry, pid) => {
+    if (pid !== excludePeerId && entry.conn.open) {
+      entry.conn.send(packet);
+    }
+  });
+}
+
+function hostSyncUserList() {
+  const list = [getMyMsnProfile()];
+  msnClientConns.forEach(entry => {
+    if (entry.profile) list.push(entry.profile);
+  });
+  msnRoomPeers = list;
+  renderMsnUsers(list);
+  hostBroadcast({ type: 'users', list });
+}
+
+function broadcastProfileUpdate() {
+  if (!msnPeer) return;
+  const prof = getMyMsnProfile();
+  if (msnIsHost) {
+    hostSyncUserList();
+  } else if (msnHostConn && msnHostConn.open) {
+    msnHostConn.send({ type: 'profile', profile: prof });
+  }
+}
+
+function disconnectMsn() {
+  if (msnPeer) {
+    msnPeer.destroy();
+    msnPeer = null;
+  }
+  msnHostConn = null;
+  msnClientConns.clear();
+  msnIsHost = false;
+  msnRoomCode = '';
+  msnUsersStrip.innerHTML = '';
+  msnConnStatus.textContent = 'Отключено';
+  updateMsnUiConnected(false);
+}
+
+msnHostBtn.onclick = () => {
+  if (typeof Peer === 'undefined') {
+    alert('Библиотека P2P ещё загружается, проверьте интернет.');
+    return;
+  }
+  playSound('click');
+  disconnectMsn();
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  const peerId = 'calxp-room-' + code;
+  msnConnStatus.textContent = 'Создание комнаты...';
+
+  msnPeer = new Peer(peerId);
+  msnPeer.on('open', () => {
+    msnIsHost = true;
+    msnRoomCode = code;
+    msnRoomInput.value = code;
+    msnConnStatus.textContent = `Вы сервер комнаты • Код: ${code}`;
+    updateMsnUiConnected(true);
+    hostSyncUserList();
+    appendMsnSystem(`Комната ${code} создана! Отправьте код или ссылку другу.`);
+  });
+
+  msnPeer.on('connection', (conn) => {
+    conn.on('open', () => {
+      msnClientConns.set(conn.peer, { conn, profile: { id: conn.peer, nick: 'Участник', avatar: '👤', status: 'online', isHost: false } });
+      hostSyncUserList();
+    });
+    conn.on('data', (data) => {
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'profile') {
+        const entry = msnClientConns.get(conn.peer);
+        if (entry) {
+          const isFirst = !entry.named;
+          entry.profile = { ...data.profile, id: conn.peer, isHost: false };
+          entry.named = true;
+          hostSyncUserList();
+          if (isFirst) {
+            playSound('notify');
+            const joinNote = `${entry.profile.avatar} ${entry.profile.nick} вошёл(ла) в чат`;
+            appendMsnSystem(joinNote);
+            hostBroadcast({ type: 'sys', text: joinNote });
+          }
+        }
+      } else if (data.type === 'chat') {
+        playSound('notify');
+        appendMsnMessage(data.msg);
+        hostBroadcast(data, conn.peer);
+      } else if (data.type === 'nudge') {
+        triggerNudgeEffect(data.nick);
+        hostBroadcast(data, conn.peer);
+      }
+    });
+    conn.on('close', () => {
+      const entry = msnClientConns.get(conn.peer);
+      const leftName = entry && entry.profile ? entry.profile.nick : 'Участник';
+      msnClientConns.delete(conn.peer);
+      hostSyncUserList();
+      const leftNote = `${leftName} покинул(а) чат`;
+      appendMsnSystem(leftNote);
+      hostBroadcast({ type: 'sys', text: leftNote });
+    });
+  });
+
+  msnPeer.on('error', (err) => {
+    msnConnStatus.textContent = 'Ошибка P2P: ' + err.type;
+    updateMsnUiConnected(false);
+  });
+};
+
+function joinMsnRoom(rawCode) {
+  const code = String(rawCode || '').replace(/[^0-9a-zA-Z]/g, '').trim();
+  if (!code) { alert('Введите 4-значный код комнаты!'); return; }
+  if (typeof Peer === 'undefined') { alert('Библиотека P2P не загружена.'); return; }
+  playSound('click');
+  disconnectMsn();
+  msnRoomCode = code;
+  msnRoomInput.value = code;
+  msnConnStatus.textContent = `Подключение к комнате ${code}...`;
+
+  msnPeer = new Peer();
+  msnPeer.on('open', () => {
+    const conn = msnPeer.connect('calxp-room-' + code, { reliable: true });
+    msnHostConn = conn;
+    conn.on('open', () => {
+      msnConnStatus.textContent = `Подключено к комнате ${code}`;
+      updateMsnUiConnected(true);
+      conn.send({ type: 'profile', profile: getMyMsnProfile() });
+    });
+    conn.on('data', (data) => {
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'users') {
+        renderMsnUsers(data.list);
+      } else if (data.type === 'sys') {
+        appendMsnSystem(data.text);
+      } else if (data.type === 'chat') {
+        playSound('notify');
+        appendMsnMessage(data.msg);
+      } else if (data.type === 'nudge') {
+        triggerNudgeEffect(data.nick);
+      }
+    });
+    conn.on('close', () => {
+      appendMsnSystem('Сервер комнаты (хост) отключился.');
+      disconnectMsn();
+    });
+  });
+  msnPeer.on('error', () => {
+    msnConnStatus.textContent = 'Комната не найдена или хост офлайн';
+    updateMsnUiConnected(false);
+  });
+}
+
+msnJoinBtn.onclick = () => joinMsnRoom(msnRoomInput.value);
+msnLeaveBtn.onclick = () => { playSound('click'); disconnectMsn(); };
+
+msnCopyLinkBtn.onclick = () => {
+  playSound('click');
+  const url = `${location.origin}${location.pathname}?room=${msnRoomCode}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(url);
+  appendMsnSystem(`Ссылка скопирована! Код комнаты: ${msnRoomCode}`);
+};
+
+function sendMsnChat(cardText = null) {
+  const text = msnMsgInput.value.trim();
+  if (!text && !cardText) return;
+  if (!msnPeer || (!msnIsHost && (!msnHostConn || !msnHostConn.open))) {
+    appendMsnSystem('Сначала создайте комнату или войдите по коду!');
+    return;
+  }
+  playSound('click');
+  const prof = getMyMsnProfile();
+  const msg = {
+    nick: prof.nick,
+    avatar: prof.avatar,
+    text: text || 'Поделился(ась) записью из календаря:',
+    card: cardText,
+    time: new Date().toTimeString().slice(0, 5)
+  };
+  appendMsnMessage(msg);
+  if (msnIsHost) hostBroadcast({ type: 'chat', msg });
+  else msnHostConn.send({ type: 'chat', msg });
+  msnMsgInput.value = '';
+}
+
+document.getElementById('msn-send-btn').onclick = () => sendMsnChat();
+msnMsgInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMsnChat(); });
+
+document.getElementById('msn-nudge-btn').onclick = () => {
+  if (!msnPeer || (!msnIsHost && (!msnHostConn || !msnHostConn.open))) return;
+  const prof = getMyMsnProfile();
+  triggerNudgeEffect('Вы');
+  const pkt = { type: 'nudge', nick: prof.nick };
+  if (msnIsHost) hostBroadcast(pkt);
+  else msnHostConn.send(pkt);
+};
+
+document.getElementById('msn-share-day-btn').onclick = () => {
+  const [y, m, d] = selectedDate.split('-').map(Number);
+  const shift = getShiftType(new Date(y, m - 1, d));
+  const shiftNames = { work: 'Рабочая смена', night: 'Ночная смена', off: 'Выходной', rest: 'Отсыпной' };
+  const evs = getEventsForDate(selectedDate);
+  const evStr = evs.length ? `Дел: ${evs.map(e => e.text).join(', ')}` : 'Задач нет';
+  const card = `📅 ${d} ${MONTHS[m - 1].toLowerCase()} ${y}${shift ? ' • ' + shiftNames[shift] : ''} • ${evStr}`;
+  sendMsnChat(card);
+};
+
+document.getElementById('msn-clear-chat-btn').onclick = () => {
+  playSound('click');
+  msnChatLog.innerHTML = '';
+};
+
+const urlRoom = new URLSearchParams(location.search).get('room');
+if (urlRoom) {
+  switchTab('chat');
+  setTimeout(() => joinMsnRoom(urlRoom), 400);
+}
 
 /* ЗАПУСК */
 renderHabits();

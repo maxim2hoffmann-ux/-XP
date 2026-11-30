@@ -770,10 +770,10 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
         <div>
           <label>Метка (цвет):</label>
           <select id="event-tag">
-            <option value="red">🔴 Важное</option>
-            <option value="blue">🔵 Личное</option>
-            <option value="green">🟢 Работа</option>
-            <option value="orange">🟠 Покупки / Другое</option>
+            <option value="red">■ Важное (красный)</option>
+            <option value="blue">■ Личное (синий)</option>
+            <option value="green">■ Работа (зелёный)</option>
+            <option value="orange">■ Покупки (оранжевый)</option>
           </select>
         </div>
       </div>
@@ -1467,7 +1467,7 @@ function renderPanel() {
     if (hol) {
       const holLi = document.createElement('li');
       holLi.className = hol.isOfficial ? 'holiday-banner' : 'memorable-banner';
-      holLi.textContent = `${hol.isOfficial ? '🇷🇺 Праздник:' : '🎉 Памятная дата:'} ${hol.name}`;
+      holLi.innerHTML = `${hol.isOfficial ? xpIco('flag_ru') + ' Праздник:' : xpIco('bell') + ' Памятная дата:'} ${hol.name}`;
       panelList.appendChild(holLi);
     }
 
@@ -1699,7 +1699,7 @@ function renderFinance() {
       combined.push({
         type: 'in',
         amount,
-        desc: '📅 Доход за день',
+        desc: 'Доход за день',
         date: `${d}.${m}`,
         dateKey: dateStr,
         source: 'daily'

@@ -15,6 +15,7 @@
   --accent: #003399;
   --weekend-color: #d40000;
   --btn-bg: linear-gradient(180deg, #fdfdfd 0%, #ecebe5 50%, #d8d0c4 100%); --btn-border: #003c74;
+  --btn-active-bg: #c8d4e0; --btn-active-text: #000;
   --scroll-track: #f1f1f1; --scroll-thumb: linear-gradient(90deg, #fdfdfd 0%, #ecebe5 50%, #d8d0c4 100%);
   --shift-work: #3a93ff; --shift-night: #8a2be2; --shift-off: #a0a0a0; --shift-rest: #ffaa00; 
   --win-radius: 8px 8px 0 0;
@@ -28,6 +29,7 @@ body.royale {
   --accent: #7eb3ff;
   --weekend-color: #ff6b6b;
   --btn-bg: linear-gradient(180deg, #3b5f8c 0%, #1e3b5e 100%); --btn-border: #6c8ebf;
+  --btn-active-bg: #4c77ad; --btn-active-text: #ffffff;
   --scroll-track: #1e2c3a; --scroll-thumb: #4a6d91;
 }
 body.win7 {
@@ -40,6 +42,7 @@ body.win7 {
   --accent: #005a9e;
   --weekend-color: #c80000;
   --btn-bg: linear-gradient(180deg, #f0f4f8 0%, #d6e2ec 50%, #b8c9d9 100%); --btn-border: #8ca9c2;
+  --btn-active-bg: #a3bfd9; --btn-active-text: #000;
   --scroll-track: #f0f0f0; --scroll-thumb: #c0c0c0; --win-radius: 10px 10px 0 0;
 }
 body.dark-mode {
@@ -49,6 +52,7 @@ body.dark-mode {
   --accent: #4db8ff;
   --weekend-color: #ff6b6b;
   --btn-bg: #333; --btn-border: #555;
+  --btn-active-bg: #4d4d4d; --btn-active-text: #ffffff;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -76,20 +80,21 @@ body.win7:not(.dark-mode) .window {
 
 .titlebar {
   background: var(--titlebar-bg); color: var(--text-color); padding: 7px 10px;
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
   font-weight: 600; font-size: 13px; border-bottom: 1px solid var(--win-border); position: relative;
 }
 body:not(.win7):not(.dark-mode) .titlebar { color: white; text-shadow: 1px 1px 1px rgba(0,0,0,0.5); }
 
-.title-left { display: flex; align-items: center; gap: 8px; }
-.live-clock { font-weight: normal; font-size: 12px; opacity: 0.85; }
+.title-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 1; }
+.title-left .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-clock { font-weight: normal; font-size: 12px; opacity: 0.85; white-space: nowrap; }
 .pomo-badge {
   background: rgba(0,0,0,0.25); padding: 2px 6px; border-radius: 3px; font-size: 11px;
-  cursor: pointer; border: 1px solid rgba(255,255,255,0.3); font-family: monospace;
+  cursor: pointer; border: 1px solid rgba(255,255,255,0.3); font-family: monospace; white-space: nowrap;
 }
 .pomo-badge.running { background: #d40000; color: white; border-color: #ff9999; }
 
-.window-buttons { display: flex; gap: 2px; align-items: center; }
+.window-buttons { display: flex; gap: 2px; align-items: center; flex-shrink: 0; }
 .win-btn {
   width: 22px; height: 20px; border: 1px solid white; border-radius: 3px;
   background: linear-gradient(180deg, #3a93ff, #0055e5); color: white;
@@ -101,8 +106,21 @@ body.dark-mode .win-btn, body.win7 .win-btn {
 }
 body.dark-mode .win-btn.close, body.win7 .win-btn.close { background: #e81123; color: white; border-color: #e81123; }
 .win-btn.close:not(body.win7 *):not(body.dark-mode *) { background: linear-gradient(180deg, #f16b5c, #c33); }
-.win-btn.theme-toggle { width: auto; padding: 0 8px; background: linear-gradient(180deg, #aaa, #666); margin-right: 2px; color: white;}
+.win-btn.theme-toggle { width: auto; padding: 0 7px; background: linear-gradient(180deg, #aaa, #666); margin-right: 2px; color: white; white-space: nowrap; }
 body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { background: rgba(255,255,255,0.2); color: var(--text-color); }
+
+/* Адаптация шапки и отступов для узких мобильных экранов */
+@media (max-width: 440px) {
+  body { padding: 6px 6px 42px 6px; }
+  .titlebar { padding: 6px 6px; font-size: 12px; gap: 4px; }
+  .title-left { gap: 4px; }
+  .live-clock { display: none; }
+  .pomo-badge { padding: 2px 4px; font-size: 10px; }
+  .win-btn { width: 20px; height: 19px; font-size: 10px; }
+  .win-btn.theme-toggle { padding: 0 5px; font-size: 10px; }
+  .clippy-box { bottom: 42px; right: 8px; }
+  .clippy-avatar { width: 38px; height: 38px; font-size: 20px; }
+}
 
 .theme-menu {
   position: absolute; top: 35px; right: 5px; width: 165px;
@@ -172,11 +190,15 @@ body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { backgrou
 .xp-button {
   padding: 5px 10px; font-family: inherit; font-size: 12px;
   border: 1px solid var(--btn-border); border-radius: 3px; background: var(--btn-bg);
-  cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); color: var(--text-color); transition: all 0.1s;
+  cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.4); color: var(--text-color); transition: all 0.1s;
 }
 .xp-button:active { box-shadow: inset 1px 1px 3px rgba(0,0,0,0.3); }
-.xp-button.active { box-shadow: inset 1px 1px 3px rgba(0,0,0,0.4); background: #c8d4e0; }
-body.dark-mode .xp-button.active { background: #444; }
+.xp-button.active {
+  box-shadow: inset 1px 1px 3px rgba(0,0,0,0.45);
+  background: var(--btn-active-bg);
+  color: var(--btn-active-text);
+  font-weight: 600;
+}
 
 .shift-settings {
   display: flex; gap: 5px; margin-bottom: 8px; align-items: center;
@@ -226,7 +248,7 @@ body.dark-mode .day.today { background: #4db8ff; border-color: #4db8ff; color: #
 .shift-badge.rest { background: var(--shift-rest); }
 
 .day-panel { margin-top: 8px; border-top: 1px solid var(--day-border); padding-top: 8px; max-height: 135px; overflow-y: auto; }
-.day-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.day-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 4px; }
 .day-panel h3 { font-size: 12px; color: var(--accent); font-weight: 600; }
 .day-panel ul { list-style: none; }
 .day-panel li { padding: 5px; border-bottom: 1px solid var(--day-border); font-size: 12px; display: flex; gap: 6px; color: var(--text-color); cursor: pointer; align-items: center; }
@@ -431,7 +453,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
     <div class="day-panel">
       <div class="day-panel-header">
         <h3 id="panel-title">События</h3>
-        <div>
+        <div style="display:flex; gap:4px; flex-shrink:0;">
           <button id="btn-overdue" class="xp-button" style="font-size: 10px; padding: 2px 6px;">Просрочено</button>
           <button id="btn-today-panel" class="xp-button active" style="font-size: 10px; padding: 2px 6px;">На день</button>
         </div>
@@ -554,7 +576,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 </div>
 
 <script>
-/* СИНТЕЗАТОР ЗВУКОВ WINDOWS XP (Web Audio API) */
+/* СИНТЕЗАТОР ЗВУКОВ WINDOWS XP (Ленивая инициализация Web Audio API) */
 let soundEnabled = localStorage.getItem('xp-sound') !== 'false';
 const soundBtn = document.getElementById('sound-toggle-btn');
 soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
@@ -565,9 +587,10 @@ soundBtn.onclick = () => {
   if (soundEnabled) playSound('click');
 };
 
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let audioCtx = null;
 function playSound(type) {
   if (!soundEnabled) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -584,8 +607,8 @@ function playSound(type) {
     osc.start(now); osc.stop(now + 0.03);
   } else if (type === 'notify') {
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(587.33, now); // D5
-    osc.frequency.setValueAtTime(880, now + 0.12); // A5
+    osc.frequency.setValueAtTime(587.33, now);
+    osc.frequency.setValueAtTime(880, now + 0.12);
     gain.gain.setValueAtTime(0.12, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
     osc.start(now); osc.stop(now + 0.45);
@@ -888,7 +911,7 @@ monthLabel.onclick = (e) => {
 document.getElementById('dp-prev-year').onclick = (e) => { e.stopPropagation(); dpYear--; renderDatePicker(); };
 document.getElementById('dp-next-year').onclick = (e) => { e.stopPropagation(); dpYear++; renderDatePicker(); };
 
-/* БЫСТРОЕ ДОБАВЛЕНИЕ (поддерживает завтра, послезавтра, ДД.ММ и ЧЧ:ММ) */
+/* БЫСТРОЕ ДОБАВЛЕНИЕ */
 document.getElementById('quick-btn').onclick = () => {
   const text = quickInput.value.trim();
   if (!text) return;
@@ -1653,4 +1676,4 @@ renderCalendar();
 </script>
 </body>
 </html>
-
+EOF

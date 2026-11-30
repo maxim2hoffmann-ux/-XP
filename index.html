@@ -72,6 +72,15 @@ body {
   background: var(--bg-desktop); transition: background 0.5s; margin: 0; padding: 10px 10px 44px 10px; overflow-x: hidden;
 }
 
+.xp-ico {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; vertical-align: -3px; flex-shrink: 0;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,0.25));
+}
+.xp-ico.lg { width: 22px; height: 22px; }
+.xp-ico.xl { width: 26px; height: 26px; }
+.xp-ico svg { width: 100%; height: 100%; display: block; }
+
 .window {
   width: 100%; max-width: 540px; background: var(--win-bg);
   border: 1px solid var(--win-border); border-radius: var(--win-radius);
@@ -105,6 +114,7 @@ body:not(.win7):not(.dark-mode) .titlebar { color: white; text-shadow: 1px 1px 1
   width: 22px; height: 20px; border: 1px solid white; border-radius: 3px;
   background: linear-gradient(180deg, #3a93ff, #0055e5); color: white;
   font-size: 11px; cursor: pointer; font-weight: bold; line-height: 1; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
 }
 body.dark-mode .win-btn, body.win7 .win-btn {
   border-radius: 0; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.2);
@@ -124,7 +134,7 @@ body.dark-mode .win-btn.theme-toggle, body.win7 .win-btn.theme-toggle { backgrou
   .win-btn { width: 20px; height: 19px; font-size: 10px; }
   .win-btn.theme-toggle { padding: 0 5px; font-size: 10px; }
   .clippy-box { bottom: 42px; right: 8px; }
-  .clippy-avatar { width: 38px; height: 38px; font-size: 20px; }
+  .clippy-avatar { width: 38px; height: 38px; }
   .day { height: 44px; padding-top: 2px; }
   .day-earn { font-size: 8px; }
 }
@@ -356,7 +366,7 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
 .toast { position: fixed; bottom: -150px; right: 10px; width: 260px; background: var(--win-bg); border: 1px solid var(--win-border); border-radius: var(--win-radius); box-shadow: 4px 4px 16px rgba(0,0,0,0.6); z-index: 1000; transition: bottom 0.4s ease-out; }
 .toast.show { bottom: 44px; }
 .toast-body { padding: 10px; display: flex; align-items: center; gap: 10px; }
-.toast-icon { width: 30px; height: 30px; background: #fff3b0; border: 1px solid #b8860b; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.toast-icon { width: 30px; height: 30px; background: #fff3b0; border: 1px solid #b8860b; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .toast-text b { color: var(--accent); font-size: 12px; display: block; }
 .toast-text span { font-size: 11px; color: var(--text-color); }
 
@@ -377,7 +387,7 @@ body.dark-mode .day-earn, body.royale .day-earn { color: #5ce67e; }
 .clippy-avatar {
   width: 44px; height: 44px; background: var(--win-bg); border: 2px solid var(--win-border);
   border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font-size: 24px; cursor: pointer; box-shadow: 2px 2px 8px rgba(0,0,0,0.4); user-select: none;
+  cursor: pointer; box-shadow: 2px 2px 8px rgba(0,0,0,0.4); user-select: none;
   transition: transform 0.2s;
 }
 .clippy-avatar:hover { transform: scale(1.1); }
@@ -415,7 +425,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 }
 .start-user-icon {
   width: 32px; height: 32px; background: #fff3b0; border: 2px solid white; border-radius: 4px;
-  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
 }
 .start-columns { display: flex; min-height: 250px; }
 .start-left {
@@ -478,13 +488,13 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 <div class="window" id="main-window">
   <div class="titlebar">
     <div class="title-left">
-      <span class="title">📅 Calendar XP</span>
+      <span class="title"><i class="xp-ico" data-ico="cal"></i> Calendar XP</span>
       <span class="live-clock" id="live-clock">00:00</span>
-      <span class="pomo-badge" id="pomo-timer" title="Клик: старт/пауза таймера (25 мин). Двойной клик: сброс">🍅 25:00</span>
+      <span class="pomo-badge" id="pomo-timer" title="Клик: старт/пауза таймера (25 мин). Двойной клик: сброс"><i class="xp-ico" data-ico="pomo"></i> 25:00</span>
     </div>
     <div class="window-buttons">
-      <button class="win-btn" id="sound-toggle-btn" style="width:auto; padding:0 5px; font-size:10px;" title="Звуки">🔊</button>
-      <button class="win-btn" id="dark-mode-btn" style="width:auto; padding:0 5px; font-size:10px; background:#333; color:white;" title="Ночной режим">🌙</button>
+      <button class="win-btn" id="sound-toggle-btn" style="width:auto; padding:0 5px; font-size:10px;" title="Звуки"><i class="xp-ico" data-ico="sound_on"></i></button>
+      <button class="win-btn" id="dark-mode-btn" style="width:auto; padding:0 5px; font-size:10px; background:#333; color:white;" title="Ночной режим"><i class="xp-ico" data-ico="moon"></i></button>
       <button class="win-btn theme-toggle" id="theme-btn">Luna ▼</button>
       <button class="win-btn" id="min-btn" title="Свернуть">_</button>
       <button class="win-btn close" id="main-close-btn" title="Закрыть">×</button>
@@ -498,12 +508,12 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
   </div>
 
   <div class="win-tabs">
-    <div class="win-tab active" data-tab="calendar">📅 Календарь</div>
-    <div class="win-tab" data-tab="finance">💰 Финансы</div>
-    <div class="win-tab" data-tab="habits">✅ Привычки</div>
-    <div class="win-tab" data-tab="notes">📝 Стикеры</div>
-    <div class="win-tab" data-tab="calc">🧮 Калькулятор</div>
-    <div class="win-tab" data-tab="saper">💣 Сапёр</div>
+    <div class="win-tab active" data-tab="calendar"><i class="xp-ico" data-ico="cal"></i> Календарь</div>
+    <div class="win-tab" data-tab="finance"><i class="xp-ico" data-ico="money"></i> Финансы</div>
+    <div class="win-tab" data-tab="habits"><i class="xp-ico" data-ico="check"></i> Привычки</div>
+    <div class="win-tab" data-tab="notes"><i class="xp-ico" data-ico="note"></i> Стикеры</div>
+    <div class="win-tab" data-tab="calc"><i class="xp-ico" data-ico="calc"></i> Калькулятор</div>
+    <div class="win-tab" data-tab="saper"><i class="xp-ico" data-ico="mine"></i> Сапёр</div>
   </div>
   
   <!-- ВКЛАДКА КАЛЕНДАРЬ -->
@@ -533,9 +543,9 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
     </div>
 
     <div class="calendar-header">
-      <button id="prev" class="xp-button">◀️</button>
+      <button id="prev" class="xp-button"><i class="xp-ico" data-ico="prev"></i></button>
       <h2 id="month-label" title="Нажмите для быстрого выбора месяца и года">Месяц Год</h2>
-      <button id="next" class="xp-button">▶️</button>
+      <button id="next" class="xp-button"><i class="xp-ico" data-ico="next"></i></button>
       
       <div class="date-picker-popup" id="date-picker-popup">
         <div class="dp-year-row">
@@ -569,7 +579,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
         <button id="backup-btn" class="xp-button" title="Скачать JSON бэкап">Бэкап</button>
         <button id="restore-btn" class="xp-button" title="Загрузить JSON">Восст.</button>
         <input type="file" id="restore-file" accept=".json" style="display: none;">
-        <button id="ics-btn" class="xp-button" title="Экспорт в календарь телефона (.ics)">📲 В телефон (.ics)</button>
+        <button id="ics-btn" class="xp-button" title="Экспорт в календарь телефона (.ics)"><i class="xp-ico" data-ico="phone"></i> В телефон (.ics)</button>
       </div>
       <button id="today" class="xp-button">Сегодня</button>
     </div>
@@ -642,7 +652,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
         <option value="hard">Профи (15×15)</option>
       </select>
       <span id="ms-best" style="font-size: 11px; color: var(--accent); align-self: center; font-weight: bold;">Рекорд: —</span>
-      <button id="ms-flag-mode" class="xp-button">⛏️ Копать</button>
+      <button id="ms-flag-mode" class="xp-button"><i class="xp-ico" data-ico="shovel"></i> Копать</button>
     </div>
     <div style="display: flex; justify-content: space-between; width: 100%; background: #ccc; padding: 5px; border: 2px inset white; margin-bottom: 10px;">
       <span id="ms-mines" style="font-family: monospace; font-size: 18px; color: red;">010</span>
@@ -658,88 +668,88 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 <!-- Скрепыш -->
 <div class="clippy-box" id="clippy-box">
   <div class="clippy-bubble" id="clippy-bubble">Привет! Я Скрепыш. Нажми на меня, если нужен совет!</div>
-  <div class="clippy-avatar" id="clippy-avatar" title="Помощник Скрепыш">📎</div>
+  <div class="clippy-avatar" id="clippy-avatar" title="Помощник Скрепыш"><i class="xp-ico xl" data-ico="clippy"></i></div>
 </div>
 
 <!-- Классическое меню Пуск -->
 <div class="start-menu" id="start-menu">
   <div class="start-header">
-    <div class="start-user-icon">📅</div>
+    <div class="start-user-icon"><i class="xp-ico lg" data-ico="cal"></i></div>
     <span>Calendar XP</span>
   </div>
   <div class="start-columns">
     <div class="start-left">
       <div class="sm-item" data-sm-action="new-task">
-        <span style="font-size:16px;">➕</span>
+        <i class="xp-ico lg" data-ico="plus"></i>
         <div><b>Новая задача</b><span class="sm-item-sub">Добавить на сегодня</span></div>
       </div>
       <div class="sm-item" data-sm-action="pomo">
-        <span style="font-size:16px;">🍅</span>
+        <i class="xp-ico lg" data-ico="pomo"></i>
         <div><b>Таймер Помодоро</b><span class="sm-item-sub">Старт / пауза 25 мин</span></div>
       </div>
       <div class="sm-sep"></div>
       <div class="sm-item" data-sm-tab="calendar">
-        <span style="font-size:16px;">📅</span>
+        <i class="xp-ico lg" data-ico="cal"></i>
         <div><b>Календарь</b><span class="sm-item-sub">Сетка и доходы</span></div>
       </div>
       <div class="sm-item" data-sm-tab="finance">
-        <span style="font-size:16px;">💰</span>
+        <i class="xp-ico lg" data-ico="money"></i>
         <div><b>Финансы</b><span class="sm-item-sub">Доходы и смены</span></div>
       </div>
       <div class="sm-item" data-sm-tab="habits">
-        <span style="font-size:16px;">✅</span>
+        <i class="xp-ico lg" data-ico="check"></i>
         <div><b>Трекер привычек</b><span class="sm-item-sub">Серии и прогресс</span></div>
       </div>
       <div class="sm-item" data-sm-tab="notes">
-        <span style="font-size:16px;">📝</span>
+        <i class="xp-ico lg" data-ico="note"></i>
         <div><b>Блокнот (Стикеры)</b><span class="sm-item-sub">Быстрые заметки</span></div>
       </div>
       <div class="sm-item" data-sm-tab="calc">
-        <span style="font-size:16px;">🧮</span>
+        <i class="xp-ico lg" data-ico="calc"></i>
         <div><b>Калькулятор</b><span class="sm-item-sub">Расчёты и смены</span></div>
       </div>
       <div class="sm-item" data-sm-tab="saper">
-        <span style="font-size:16px;">💣</span>
+        <i class="xp-ico lg" data-ico="mine"></i>
         <div><b>Сапёр</b><span class="sm-item-sub">Мини-игра</span></div>
       </div>
     </div>
     <div class="start-right">
       <div class="sm-item" data-sm-action="backup">
-        <span>💾</span> <b>Сохранить бэкап</b>
+        <i class="xp-ico" data-ico="save"></i> <b>Сохранить бэкап</b>
       </div>
       <div class="sm-item" data-sm-action="ics">
-        <span>📲</span> <b>В телефон (.ics)</b>
+        <i class="xp-ico" data-ico="phone"></i> <b>В телефон (.ics)</b>
       </div>
       <div class="sm-sep"></div>
       <div class="sm-item" data-sm-action="theme">
-        <span>🎨</span> <b>Сменить тему</b>
+        <i class="xp-ico" data-ico="theme"></i> <b>Сменить тему</b>
       </div>
       <div class="sm-item" data-sm-action="dark">
-        <span>🌙</span> <b>Ночной режим</b>
+        <i class="xp-ico" data-ico="moon"></i> <b>Ночной режим</b>
       </div>
       <div class="sm-item" data-sm-action="sound">
-        <span>🔊</span> <b>Звук вкл/выкл</b>
+        <i class="xp-ico" data-ico="sound_on"></i> <b>Звук вкл/выкл</b>
       </div>
       <div class="sm-sep"></div>
       <div class="sm-item" data-sm-action="clippy">
-        <span>📎</span> <b>Совет Скрепыша</b>
+        <i class="xp-ico" data-ico="clippy"></i> <b>Совет Скрепыша</b>
       </div>
     </div>
   </div>
   <div class="start-footer">
-    <button class="sm-power-btn" id="sm-restart">🔄 Перезагрузка</button>
-    <button class="sm-power-btn" id="sm-shutdown">⏻ Выключение</button>
+    <button class="sm-power-btn" id="sm-restart"><i class="xp-ico" data-ico="restart"></i> Перезагрузка</button>
+    <button class="sm-power-btn" id="sm-shutdown"><i class="xp-ico" data-ico="power"></i> Выключение</button>
   </div>
 </div>
 
 <!-- Панель задач -->
 <div class="taskbar">
-  <button class="start-btn" id="start-btn">⊞ Пуск</button>
+  <button class="start-btn" id="start-btn"><i class="xp-ico" data-ico="start"></i> Пуск</button>
   <div class="taskbar-tasks">
-    <div class="taskbar-item active" id="taskbar-cal-btn">📅 Calendar XP</div>
+    <div class="taskbar-item active" id="taskbar-cal-btn"><i class="xp-ico" data-ico="cal"></i> Calendar XP</div>
   </div>
   <div class="taskbar-tray">
-    <span id="tray-holiday" title="Праздники РФ активны">🇷🇺</span>
+    <span id="tray-holiday" title="Праздники РФ активны"><i class="xp-ico" data-ico="flag_ru"></i></span>
     <span id="tray-clock">00:00</span>
   </div>
 </div>
@@ -755,7 +765,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
       <div class="dialog-date" id="dialog-date"></div>
       
       <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; padding:6px; background:rgba(30,158,62,0.1); border:1px solid var(--day-border); border-radius:3px;">
-        <label style="margin:0; font-weight:600; color:#1e9e3e; white-space:nowrap;">💰 Доход за день (₽):</label>
+        <label style="margin:0; font-weight:600; color:#1e9e3e; white-space:nowrap;"><i class="xp-ico" data-ico="money"></i> Доход за день (₽):</label>
         <input type="number" id="day-earning-input" placeholder="0" style="flex:1; padding:4px 6px; border:1px solid var(--day-border); border-radius:3px; background:var(--day-bg); color:var(--text-color); font-size:12px;">
         <button class="xp-button" id="save-day-earning" style="padding:4px 10px; font-size:11px; font-weight:bold;">ОК</button>
       </div>
@@ -800,20 +810,57 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 <div class="toast" id="toast">
   <div class="titlebar"><span class="title">Напоминание</span></div>
   <div class="toast-body">
-    <div class="toast-icon">🔔</div>
+    <div class="toast-icon"><i class="xp-ico lg" data-ico="bell"></i></div>
     <div class="toast-text"><b id="toast-time"></b><span id="toast-text"></span></div>
   </div>
 </div>
 
 <script>
+/* 0. БИБЛИОТЕКА РЕТРО-ИКОНОК В СТИЛЕ WINDOWS XP */
+const XP_SVG = {
+  cal: '<svg viewBox="0 0 16 16"><defs><linearGradient id="xpCalTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7a7a"/><stop offset="100%" stop-color="#b80000"/></linearGradient><linearGradient id="xpCalBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dce6f4"/></linearGradient></defs><rect x="1" y="2" width="14" height="13" rx="2" fill="url(#xpCalBody)" stroke="#003c74" stroke-width="1.2"/><path d="M1 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2.6H1V4z" fill="url(#xpCalTop)"/><rect x="3.5" y="0.8" width="1.8" height="2.6" rx="0.6" fill="#e0e0e0" stroke="#444" stroke-width="0.6"/><rect x="10.7" y="0.8" width="1.8" height="2.6" rx="0.6" fill="#e0e0e0" stroke="#444" stroke-width="0.6"/><text x="8" y="13.2" font-family="Tahoma,sans-serif" font-weight="bold" font-size="7.8" fill="#003399" text-anchor="middle">17</text></svg>',
+  money: '<svg viewBox="0 0 16 16"><defs><radialGradient id="xpGold" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff59d"/><stop offset="55%" stop-color="#ffd54f"/><stop offset="100%" stop-color="#c68400"/></radialGradient></defs><circle cx="8" cy="8" r="6.8" fill="url(#xpGold)" stroke="#6d4c00" stroke-width="1.1"/><circle cx="8" cy="8" r="4.8" fill="none" stroke="#fff9c4" stroke-width="0.8"/><text x="8" y="11.3" font-family="Tahoma,sans-serif" font-weight="bold" font-size="9" fill="#5c3a00" text-anchor="middle">₽</text></svg>',
+  check: '<svg viewBox="0 0 16 16"><defs><linearGradient id="xpGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#76e05b"/><stop offset="100%" stop-color="#1e7e1e"/></linearGradient></defs><rect x="1.2" y="1.2" width="13.6" height="13.6" rx="3" fill="url(#xpGreen)" stroke="#0f4d0f" stroke-width="1.1"/><path d="M3.8 8.3l2.9 2.9L12.2 4.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  note: '<svg viewBox="0 0 16 16"><defs><linearGradient id="xpNote" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffde7"/><stop offset="100%" stop-color="#ffe082"/></linearGradient></defs><path d="M2 1.2h12v10.2l-3.2 3.2H2V1.2z" fill="url(#xpNote)" stroke="#8a7200" stroke-width="1"/><path d="M10.8 14.6v-3.2H14" fill="#e6c34c" stroke="#8a7200" stroke-width="0.9"/><line x1="4" y1="4.8" x2="11.8" y2="4.8" stroke="#1e5bb8" stroke-width="1.2"/><line x1="4" y1="7.6" x2="11.8" y2="7.6" stroke="#1e5bb8" stroke-width="1.2"/><line x1="4" y1="10.4" x2="9" y2="10.4" stroke="#1e5bb8" stroke-width="1.2"/></svg>',
+  calc: '<svg viewBox="0 0 16 16"><defs><linearGradient id="xpCalc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#eceff1"/><stop offset="100%" stop-color="#90a4ae"/></linearGradient></defs><rect x="2" y="1" width="12" height="14" rx="1.8" fill="url(#xpCalc)" stroke="#263238" stroke-width="1.1"/><rect x="3.6" y="2.4" width="8.8" height="3.2" fill="#b9f6ca" stroke="#1b5e20" stroke-width="0.8"/><rect x="3.6" y="6.8" width="2.3" height="2" fill="#fff" stroke="#455a64" stroke-width="0.6"/><rect x="6.8" y="6.8" width="2.3" height="2" fill="#fff" stroke="#455a64" stroke-width="0.6"/><rect x="10" y="6.8" width="2.3" height="2" fill="#ff9100" stroke="#455a64" stroke-width="0.6"/><rect x="3.6" y="9.6" width="2.3" height="2" fill="#fff" stroke="#455a64" stroke-width="0.6"/><rect x="6.8" y="9.6" width="2.3" height="2" fill="#fff" stroke="#455a64" stroke-width="0.6"/><rect x="10" y="9.6" width="2.3" height="2" fill="#ff9100" stroke="#455a64" stroke-width="0.6"/><rect x="3.6" y="12.4" width="5.5" height="1.7" fill="#fff" stroke="#455a64" stroke-width="0.6"/><rect x="10" y="12.4" width="2.3" height="1.7" fill="#1565c0" stroke="#455a64" stroke-width="0.6"/></svg>',
+  mine: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8.5" r="4.6" fill="#212121" stroke="#000"/><line x1="8" y1="1.2" x2="8" y2="15.2" stroke="#000" stroke-width="1.7"/><line x1="1.2" y1="8.5" x2="14.8" y2="8.5" stroke="#000" stroke-width="1.7"/><line x1="3" y1="3.5" x2="13" y2="13.5" stroke="#000" stroke-width="1.5"/><line x1="13" y1="3.5" x2="3" y2="13.5" stroke="#000" stroke-width="1.5"/><circle cx="6.2" cy="6.6" r="1.5" fill="#fff"/></svg>',
+  pomo: '<svg viewBox="0 0 16 16"><circle cx="8" cy="9.2" r="5.3" fill="#e53935" stroke="#8e0000" stroke-width="1"/><path d="M5 4.8c1.5 1 4.5 1 6 0M8 2.2v2.8" stroke="#2e7d32" stroke-width="1.8" stroke-linecap="round"/><circle cx="6" cy="7.5" r="1.1" fill="#ffcdd2"/></svg>',
+  sound_on: '<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2V6z" fill="#ffd54f" stroke="#7a5200"/><path d="M11 5.5c1 1 1 4 0 5M13 3.5c2 2 2 7 0 9" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  sound_off: '<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2V6z" fill="#b0bec5" stroke="#37474f"/><line x1="11" y1="6" x2="14.5" y2="10" stroke="#ff5252" stroke-width="1.8"/><line x1="14.5" y1="6" x2="11" y2="10" stroke="#ff5252" stroke-width="1.8"/></svg>',
+  moon: '<svg viewBox="0 0 16 16"><path d="M10.5 2A6 6 0 1 0 14 11.5 5 5 0 0 1 10.5 2z" fill="#ffe066" stroke="#997a00"/></svg>',
+  sun: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5" fill="#ffd700" stroke="#b8860b"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4" stroke="#ffd700" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  prev: '<svg viewBox="0 0 16 16"><polygon points="11.5,2 3.5,8 11.5,14" fill="#32a832" stroke="#145214" stroke-width="1"/></svg>',
+  next: '<svg viewBox="0 0 16 16"><polygon points="4.5,2 12.5,8 4.5,14" fill="#32a832" stroke="#145214" stroke-width="1"/></svg>',
+  phone: '<svg viewBox="0 0 16 16"><rect x="4" y="1" width="8" height="14" rx="1.5" fill="#2196f3" stroke="#0d47a1"/><rect x="5.2" y="2.5" width="5.6" height="9" fill="#e3f2fd"/><circle cx="8" cy="13.2" r="0.9" fill="#fff"/></svg>',
+  save: '<svg viewBox="0 0 16 16"><path d="M2 1.5h10l2.5 2.5v10.5H2v-13z" fill="#1e88e5" stroke="#0d47a1"/><rect x="4.5" y="1.5" width="6" height="4.5" fill="#eceff1" stroke="#455a64" stroke-width="0.6"/><rect x="4" y="8.5" width="8" height="5.5" fill="#fff" stroke="#455a64" stroke-width="0.6"/></svg>',
+  theme: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#fff3b0" stroke="#8a6d00"/><circle cx="5.5" cy="6" r="1.4" fill="#e53935"/><circle cx="9.5" cy="5" r="1.4" fill="#1e88e5"/><circle cx="11" cy="8.5" r="1.4" fill="#43a047"/><circle cx="6.5" cy="10.5" r="1.4" fill="#fb8c00"/></svg>',
+  clippy: '<svg viewBox="0 0 16 16"><path d="M5.5 11.8V4.3a2.5 2.5 0 0 1 5 0v7.4a4 4 0 0 1-8 0V4.8" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="6.3" cy="6" rx="1.4" ry="1.7" fill="#fff" stroke="#000" stroke-width="0.7"/><ellipse cx="9.7" cy="6" rx="1.4" ry="1.7" fill="#fff" stroke="#000" stroke-width="0.7"/><circle cx="6.5" cy="6.2" r="0.65" fill="#000"/><circle cx="9.9" cy="6.2" r="0.65" fill="#000"/><path d="M5 4l2.2-.6M9 3.4l2.2.6" stroke="#000" stroke-width="0.8" stroke-linecap="round"/></svg>',
+  plus: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#32a832" stroke="#145214"/><path d="M8 4.5v7M4.5 8h7" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>',
+  restart: '<svg viewBox="0 0 16 16"><path d="M12.5 7A4.5 4.5 0 1 0 11 11.5" fill="none" stroke="#ffd54f" stroke-width="2" stroke-linecap="round"/><polygon points="10,4 14,4 13.5,8" fill="#ffd54f"/></svg>',
+  power: '<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="#e53935" stroke="#7f0000"/><path d="M8 3.8v4M5.3 5.5a4 4 0 1 0 5.4 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  start: '<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="0.8" fill="#f25022"/><rect x="8.5" y="1.5" width="5.5" height="5.5" rx="0.8" fill="#7fba00"/><rect x="1.5" y="8.5" width="5.5" height="5.5" rx="0.8" fill="#00a4ef"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="0.8" fill="#ffb900"/></svg>',
+  flag_ru: '<svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="3.3" fill="#fff"/><rect x="1" y="6.3" width="14" height="3.4" fill="#0039a6"/><rect x="1" y="9.7" width="14" height="3.3" fill="#d52b1e"/><rect x="1" y="3" width="14" height="10" fill="none" stroke="#002266" stroke-width="0.7"/></svg>',
+  shovel: '<svg viewBox="0 0 16 16"><path d="M10.5 2L14 5.5l-2 2-3.5-3.5 2-2z" fill="#ffb300" stroke="#6d4c41"/><line x1="9.5" y1="6.5" x2="5" y2="11" stroke="#8d6e63" stroke-width="1.9"/><path d="M2 14l2.2-4.2 2 2L2 14z" fill="#cfd8dc" stroke="#37474f"/></svg>',
+  flag_red: '<svg viewBox="0 0 16 16"><line x1="4" y1="2" x2="4" y2="14" stroke="#222" stroke-width="1.6"/><polygon points="4.5,2.5 13,5 4.5,8.5" fill="#d40000" stroke="#7a0000" stroke-width="0.6"/></svg>',
+  bell: '<svg viewBox="0 0 16 16"><path d="M8 2a4 4 0 0 0-4 4v3.5L2.5 11v1h11v-1L12 9.5V6a4 4 0 0 0-4-4z" fill="#ffd54f" stroke="#8a6d00"/><circle cx="8" cy="13.5" r="1.3" fill="#b8860b"/></svg>'
+};
+
+function xpIco(name, cls = '') {
+  return `<i class="xp-ico ${cls}">${XP_SVG[name] || ''}</i>`;
+}
+document.querySelectorAll('.xp-ico[data-ico]').forEach(el => {
+  const name = el.dataset.ico;
+  if (XP_SVG[name]) el.innerHTML = XP_SVG[name];
+});
+
 /* 1. СИНТЕЗАТОР ЗВУКОВ */
 let soundEnabled = localStorage.getItem('xp-sound') !== 'false';
 const soundBtn = document.getElementById('sound-toggle-btn');
-soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+soundBtn.innerHTML = xpIco(soundEnabled ? 'sound_on' : 'sound_off');
 soundBtn.onclick = () => {
   soundEnabled = !soundEnabled;
   localStorage.setItem('xp-sound', soundEnabled);
-  soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+  soundBtn.innerHTML = xpIco(soundEnabled ? 'sound_on' : 'sound_off');
   if (soundEnabled) playSound('click');
 };
 
@@ -894,7 +941,7 @@ const pomoEl = document.getElementById('pomo-timer');
 function renderPomo() {
   const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
   const s = String(pomoSeconds % 60).padStart(2, '0');
-  pomoEl.textContent = `🍅 ${m}:${s}`;
+  pomoEl.innerHTML = `${xpIco('pomo')} ${m}:${s}`;
 }
 function togglePomo() {
   playSound('click');
@@ -1002,13 +1049,13 @@ document.addEventListener('click', (e) => {
 const darkModeBtn = document.getElementById('dark-mode-btn');
 if (localStorage.getItem('xp-calendar-dark') === 'true') {
   body.classList.add('dark-mode');
-  darkModeBtn.textContent = '☀️';
+  darkModeBtn.innerHTML = xpIco('sun');
 }
 darkModeBtn.onclick = () => {
   body.classList.toggle('dark-mode');
   const isDark = body.classList.contains('dark-mode');
   localStorage.setItem('xp-calendar-dark', isDark);
-  darkModeBtn.textContent = isDark ? '☀️' : '🌙';
+  darkModeBtn.innerHTML = xpIco(isDark ? 'sun' : 'moon');
   playSound('click');
 };
 
@@ -1182,7 +1229,7 @@ function saveDayEarningAction(shouldClose = true) {
   if (shouldClose) closeDialog();
 }
 document.getElementById('save-day-earning').onclick = () => saveDayEarningAction(true);
-dayEarningInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDayEarningAction(true); }); });
+dayEarningInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDayEarningAction(true); });
 
 function loadEvents() {
   try {
@@ -1730,7 +1777,11 @@ function renderFinance() {
 
     const li = document.createElement('li');
     const left = document.createElement('span');
-    left.textContent = `${item.date} — ${item.desc}`;
+    if (item.source === 'daily') {
+      left.innerHTML = `${xpIco('cal')} ${item.date} — ${item.desc}`;
+    } else {
+      left.textContent = `${item.date} — ${item.desc}`;
+    }
 
     const right = document.createElement('span');
     right.style.cssText = 'display:flex; align-items:center; gap:6px;';
@@ -2079,7 +2130,7 @@ msDiffSelect.onchange = () => { playSound('click'); initSaper(); };
 msFlagModeBtn.onclick = () => {
   playSound('click');
   msFlagMode = !msFlagMode;
-  msFlagModeBtn.textContent = msFlagMode ? '🚩 Флажок' : '⛏️ Копать';
+  msFlagModeBtn.innerHTML = msFlagMode ? `${xpIco('flag_red')} Флажок` : `${xpIco('shovel')} Копать`;
   msFlagModeBtn.classList.toggle('active', msFlagMode);
 };
 
@@ -2118,7 +2169,7 @@ function initSaper() {
           playSound('click');
           if (!msTimerInt && !msBoard[r][c].flag) startTimer();
           msBoard[r][c].flag = !msBoard[r][c].flag;
-          cell.textContent = msBoard[r][c].flag ? '🚩' : '';
+          cell.innerHTML = msBoard[r][c].flag ? xpIco('flag_red') : '';
           msFlags += msBoard[r][c].flag ? 1 : -1;
           msMinesDisp.textContent = String(Math.max(0, msMines - msFlags)).padStart(3, '0');
           return;
@@ -2146,7 +2197,7 @@ function initSaper() {
             }
           }
           if (msBoard[r][c].mine) {
-            playSound('boom'); cell.textContent = '💣'; cell.style.background = 'red'; gameOver(false);
+            playSound('boom'); cell.innerHTML = xpIco('mine'); cell.style.background = 'red'; gameOver(false);
           } else {
             playSound('click'); openCell(r, c); checkWin();
           }
@@ -2201,7 +2252,7 @@ function gameOver(win) {
   }
   for (let i = 0; i < msRows; i++) {
     for (let j = 0; j < msCols; j++) {
-      if (msBoard[i][j].mine && !msBoard[i][j].flag) msBoard[i][j].el.textContent = '💣';
+      if (msBoard[i][j].mine && !msBoard[i][j].flag) msBoard[i][j].el.innerHTML = xpIco('mine');
     }
   }
 }
@@ -2222,7 +2273,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=9').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=10').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>

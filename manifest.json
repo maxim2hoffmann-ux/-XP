@@ -1,0 +1,19 @@
+{
+  "name": "Calendar XP",
+  "short_name": "Calendar XP",
+  "description": "Ретро-календарь и органайзер в стиле XP",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#3a6ea5",
+  "theme_color": "#0054e3",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

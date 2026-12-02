@@ -862,6 +862,255 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
   }
 }
 
+
+/* =====================================================================
+   СОВРЕМЕННЫЙ РЕЖИМ ДИЗАЙНА (MODERN UI — iOS / NOTION / LINEAR STYLE)
+   ===================================================================== */
+body.modern-ui {
+  background: #f2f4f8 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif !important;
+  color: #111827 !important;
+}
+
+body.modern-ui.dark-mode {
+  background: #0f1115 !important;
+  color: #f3f4f6 !important;
+}
+
+/* Главное окно превращается в современное приложение без рамки XP */
+body.modern-ui .window,
+body.modern-ui .xp-window,
+body.modern-ui #main-window {
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+  overflow: hidden !important;
+}
+body.modern-ui.dark-mode .window,
+body.modern-ui.dark-mode .xp-window,
+body.modern-ui.dark-mode #main-window {
+  background: #181b20 !important;
+  border-color: #2a2f3a !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Заголовок окна -> чистый современный топ-бар */
+body.modern-ui .title-bar,
+body.modern-ui .window-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  color: #0f172a !important;
+  padding: 12px 14px !important;
+  text-shadow: none !important;
+  border-radius: 0 !important;
+}
+body.modern-ui.dark-mode .title-bar,
+body.modern-ui.dark-mode .window-header {
+  background: #181b20 !important;
+  border-bottom-color: #262b36 !important;
+  color: #f8fafc !important;
+}
+body.modern-ui .title-bar-text {
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  letter-spacing: -0.3px !important;
+  color: inherit !important;
+}
+/* Скрываем старые кнопки свернуть/закрыть окно XP в современном режиме */
+body.modern-ui .title-bar-controls button[aria-label="Minimize"],
+body.modern-ui .title-bar-controls button[aria-label="Close"],
+body.modern-ui .win-close-btn,
+body.modern-ui .win-min-btn {
+  display: none !important;
+}
+
+/* Тело окна и панели */
+body.modern-ui .window-body {
+  background: #ffffff !important;
+  color: #1e293b !important;
+}
+body.modern-ui.dark-mode .window-body {
+  background: #181b20 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Современные кнопки без 3D-рамок XP */
+body.modern-ui button:not(.xp-dock-btn),
+body.modern-ui .btn,
+body.modern-ui .xp-btn {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+  font-weight: 500 !important;
+  transition: background 0.15s ease, transform 0.1s ease !important;
+}
+body.modern-ui button:not(.xp-dock-btn):active {
+  transform: scale(0.97) !important;
+}
+body.modern-ui.dark-mode button:not(.xp-dock-btn),
+body.modern-ui.dark-mode .btn {
+  background: #242933 !important;
+  color: #f1f5f9 !important;
+  border-color: #333a48 !important;
+}
+
+/* Акцентные основные кнопки */
+body.modern-ui button.primary,
+body.modern-ui #add-event-btn,
+body.modern-ui #quick-add-btn {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+}
+
+/* Поля ввода и селекты */
+body.modern-ui input,
+body.modern-ui select,
+body.modern-ui textarea {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+}
+body.modern-ui input:focus,
+body.modern-ui select:focus,
+body.modern-ui textarea:focus {
+  outline: none !important;
+  border-color: #2563eb !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+}
+body.modern-ui.dark-mode input,
+body.modern-ui.dark-mode select,
+body.modern-ui.dark-mode textarea {
+  background: #111318 !important;
+  color: #f8fafc !important;
+  border-color: #333a48 !important;
+}
+
+/* Ячейки календаря */
+body.modern-ui .day-cell,
+body.modern-ui .calendar-day {
+  background: #f8fafc !important;
+  border: 1px solid #f1f5f9 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+body.modern-ui.dark-mode .day-cell,
+body.modern-ui.dark-mode .calendar-day {
+  background: #20242c !important;
+  border-color: #282d37 !important;
+}
+body.modern-ui .day-cell.today,
+body.modern-ui .calendar-day.today {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+  font-weight: 700 !important;
+}
+body.modern-ui .day-cell.selected,
+body.modern-ui .calendar-day.selected {
+  border: 2px solid #2563eb !important;
+  background: #eff6ff !important;
+}
+body.modern-ui.dark-mode .day-cell.selected {
+  background: #1e293b !important;
+}
+
+/* Модальные окна */
+body.modern-ui .modal-content,
+body.modern-ui .xp-modal,
+body.modern-ui .dialog-box {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22) !important;
+  overflow: hidden !important;
+}
+body.modern-ui.dark-mode .modal-content,
+body.modern-ui.dark-mode .xp-modal {
+  background: #181b20 !important;
+  border-color: #2d3340 !important;
+}
+body.modern-ui .modal-header,
+body.modern-ui .xp-modal-header {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  text-shadow: none !important;
+}
+body.modern-ui.dark-mode .modal-header {
+  background: #1f232b !important;
+  color: #f8fafc !important;
+  border-bottom-color: #2d3340 !important;
+}
+
+/* Нижний док-бар в стиле iOS / Telegram */
+body.modern-ui .xp-mobile-dock {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05) !important;
+}
+body.modern-ui.dark-mode .xp-mobile-dock {
+  background: rgba(24, 27, 32, 0.88) !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.modern-ui .xp-dock-btn {
+  color: #64748b !important;
+  font-family: inherit !important;
+  font-weight: 500 !important;
+}
+body.modern-ui .xp-dock-btn.active {
+  background: rgba(37, 99, 235, 0.1) !important;
+  border-color: transparent !important;
+  color: #2563eb !important;
+  box-shadow: none !important;
+}
+body.modern-ui.dark-mode .xp-dock-btn.active {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #60a5fa !important;
+}
+body.modern-ui .xp-dock-btn.dock-start {
+  background: #2563eb !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+}
+body.modern-ui .xp-logo-badge {
+  background: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  filter: none !important;
+}
+
+/* В современном режиме прячем Скрепыша */
+body.modern-ui #clippy,
+body.modern-ui .clippy-box,
+body.modern-ui [id*="clippy"] {
+  display: none !important;
+}
+
+/* Кнопка переключения режима в шапке */
+#ui-mode-toggle {
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 4px;
+}
+
 </style>
 <script>
 window.xpDockSwitch = function(tabKey, btnEl) {
@@ -3571,7 +3820,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=23').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=24').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
@@ -3599,6 +3848,33 @@ if ('serviceWorker' in navigator) {
     <span>Пуск</span>
   </button>
 </nav>
+
+
+<script>
+window.applyUIMode = function(mode) {
+  var isModern = (mode === 'modern');
+  document.body.classList.toggle('modern-ui', isModern);
+  var btn = document.getElementById('ui-mode-toggle');
+  if (btn) {
+    btn.textContent = isModern ? '🪟 XP' : '✨ Modern';
+  }
+  var badge = document.querySelector('.xp-logo-badge');
+  if (badge) {
+    badge.textContent = isModern ? 'Меню' : 'XP';
+  }
+};
+
+window.toggleModernUI = function() {
+  var nextMode = document.body.classList.contains('modern-ui') ? 'xp' : 'modern';
+  localStorage.setItem('calendar_ui_mode', nextMode);
+  window.applyUIMode(nextMode);
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  var savedMode = localStorage.getItem('calendar_ui_mode') || 'xp';
+  window.applyUIMode(savedMode);
+});
+</script>
 
 </body>
 </html>

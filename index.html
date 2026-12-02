@@ -3453,102 +3453,126 @@ if (urlRoom) {
 (function initMobileDock() {
   const dock = document.getElementById('xp-mobile-dock');
   if (!dock) return;
-  const dockBtns = dock.querySelectorAll('.xp-dock-btn[data-dock-tab]');
-  const mobileStartBtn = document.getElementById('mobile-start-btn');
 
-  function getStartMenuEl() {
-    return document.getElementById('start-menu') || document.querySelector('.start-menu');
+  // Ищем реальное меню «Пуск» на странице
+  function findStartMenu() {
+    return document.getElementById('start-menu')
+      || document.querySelector('.start-menu')
+      || document.querySelector('[id*="start-menu"], [class*="start-menu"]');
+  }
+
+  // Ищем реальную кнопку «Пуск» из десктопного таскбара
+  function findDesktopStartBtn() {
+    return document.getElementById('start-btn')
+      || document.querySelector('.start-btn, .start-button')
+      || Array.from(document.querySelectorAll('.taskbar button, .taskbar div, button')).find(
+        el => el.id !== 'mobile-start-btn' && !dock.contains(el) && /^\s*пуск\s*$/i.test(el.textContent || '')
+      );
   }
 
   function closeStartMenu() {
-    const sm = getStartMenuEl();
+    const sm = findStartMenu();
     if (sm) {
-      sm.classList.remove('open', 'show', 'active');
       sm.style.display = 'none';
+      sm.classList.remove('open', 'active', 'show', 'visible');
     }
   }
 
-  function syncDockActive(tabName) {
-    dockBtns.forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.dockTab === tabName);
+  function setDockActive(tabKey) {
+    dock.querySelectorAll('.xp-dock-btn[data-dock-tab]').forEach(b => {
+      b.classList.toggle('active', b.dataset.dockTab === tabKey);
     });
   }
 
-  function activateTabReliably(tabName) {
+  function openSection(tabKey) {
     closeStartMenu();
-    syncDockActive(tabName);
+    setDockActive(tabKey);
 
-    // 1) Кликаем по соответствующей вкладке .win-tab[data-tab="..."]
-    const tabEl = document.querySelector(`.win-tab[data-tab="${tabName}"], [data-tab="${tabName}"]`);
-    if (tabEl) {
-      tabEl.click();
+    // 1. Ищем любую вкладку с data-tab или по тексту кнопки
+    const labelMap = {
+      calendar: ['календарь'],
+      finance: ['финансы', 'доходы'],
+      chat: ['чат', 'chat'],
+      habits: ['привычки'],
+      notes: ['стикеры', 'заметки'],
+      calc: ['калькулятор'],
+      saper: ['сапёр', 'сапер']
+    };
+
+    let realTab = document.querySelector(`[data-tab="${tabKey}"]`);
+    if (!realTab && labelMap[tabKey]) {
+      realTab = Array.from(document.querySelectorAll('.win-tab, .tab, [data-tab]')).find(el => {
+        const txt = (el.textContent || '').toLowerCase();
+        return labelMap[tabKey].some(word => txt.includes(word));
+      });
     }
 
-    // 2) Гарантированно переключаем видимость экранов, даже если обработчик вкладки не сработал
-    const viewMap = {
+    if (realTab) {
+      realTab.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      return;
+    }
+
+    // 2. Fallback: если функция switchTab доступна глобально
+    if (typeof window.switchTab === 'function') {
+      window.switchTab(tabKey);
+      return;
+    }
+
+    // 3. Fallback: прямое переключение контейнеров .window-body
+    const viewIds = {
       calendar: 'calendar-view',
       finance: 'finance-view',
+      chat: 'chat-view',
       habits: 'habits-view',
       notes: 'notes-view',
       calc: 'calc-view',
-      chat: 'chat-view',
       saper: 'minesweeper-view'
     };
-    const targetId = viewMap[tabName] || (tabName + '-view');
-    const targetView = document.getElementById(targetId);
-    if (targetView) {
-      document.querySelectorAll('.window-body').forEach(el => {
-        el.style.display = el.id === targetId ? '' : 'none';
-      });
-      document.querySelectorAll('.win-tab').forEach(t => {
-        t.classList.toggle('active', t.dataset.tab === tabName);
+    const targetId = viewIds[tabKey];
+    if (targetId && document.getElementById(targetId)) {
+      document.querySelectorAll('.window-body').forEach(v => {
+        v.style.display = (v.id === targetId) ? '' : 'none';
       });
     }
   }
 
-  dockBtns.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
+  // Навешиваем чистые обработчики click на кнопки вкладок дока
+  dock.querySelectorAll('.xp-dock-btn[data-dock-tab]').forEach(btn => {
+    btn.onclick = function(e) {
       e.stopPropagation();
       if (typeof playSound === 'function') playSound('click');
-      activateTabReliably(btn.dataset.dockTab);
-    });
+      openSection(btn.dataset.dockTab);
+    };
   });
 
-  // Отслеживаем клики по пунктам меню «Пуск» (Сапёр, Калькулятор, Стикеры и др.)
+  // Навешиваем обработчик на кнопку «Пуск» в доке
+  const mobileStart = document.getElementById('mobile-start-btn');
+  if (mobileStart) {
+    mobileStart.onclick = function(e) {
+      e.stopPropagation();
+      if (typeof playSound === 'function') playSound('click');
+
+      const desktopStart = findDesktopStartBtn();
+      if (desktopStart) {
+        desktopStart.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        return;
+      }
+
+      const sm = findStartMenu();
+      if (sm) {
+        const hidden = getComputedStyle(sm).display === 'none';
+        sm.style.display = hidden ? 'block' : 'none';
+        sm.classList.toggle('open', hidden);
+      }
+    };
+  }
+
+  // Синхронизируем подсветку дока при выборе пункта из меню «Пуск»
   document.querySelectorAll('[data-sm-tab]').forEach(item => {
     item.addEventListener('click', () => {
       const t = item.getAttribute('data-sm-tab');
-      if (t) {
-        setTimeout(() => activateTabReliably(t), 10);
-      }
+      if (t) setDockActive(t);
     });
-  });
-
-  if (mobileStartBtn) {
-    mobileStartBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof playSound === 'function') playSound('click');
-      const sm = getStartMenuEl();
-      if (!sm) return;
-      const isCurrentlyVisible = getComputedStyle(sm).display !== 'none' && sm.offsetParent !== null;
-      if (isCurrentlyVisible) {
-        closeStartMenu();
-      } else {
-        sm.style.display = 'block';
-        sm.classList.add('open');
-      }
-    });
-  }
-
-  // Закрытие меню «Пуск» при тапе вне его
-  document.addEventListener('click', (e) => {
-    const sm = getStartMenuEl();
-    if (!sm) return;
-    if (!sm.contains(e.target) && e.target !== mobileStartBtn && !mobileStartBtn.contains(e.target)) {
-      closeStartMenu();
-    }
   });
 })();
 
@@ -3558,7 +3582,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=20').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=21').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>

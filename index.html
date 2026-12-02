@@ -477,7 +477,7 @@ body.royale .taskbar { background: linear-gradient(180deg, #2b4c7e 0%, #162947 1
 .bsod h1 { background: #aaaaaa; color: #0000aa; padding: 2px 10px; margin-bottom: 20px; font-size: 18px; }
 .bsod p { max-width: 600px; line-height: 1.5; margin-bottom: 20px; font-size: 14px; }
 
-/* Windows Messenger XP (P2P Чат) */
+/* Chat XP (P2P Чат) */
 @keyframes xpNudge {
   0%, 100% { transform: translate(0, 0); }
   15% { transform: translate(-8px, -6px); }
@@ -738,7 +738,7 @@ body.dark-mode .msn-msg-sys { color: #66b2ff; }
     <div class="msn-users-strip" id="msn-users-strip"></div>
 
     <div class="msn-chat-log" id="msn-chat-log">
-      <div class="msn-msg-sys">Добро пожаловать в Windows Messenger XP! Первый нажавший «Создать комнату» становится сервером чата.</div>
+      <div class="msn-msg-sys">Добро пожаловать в Chat XP! Первый нажавший «Создать комнату» становится сервером чата.</div>
     </div>
 
     <div class="msn-toolbar">
@@ -820,7 +820,7 @@ body.dark-mode .msn-msg-sys { color: #66b2ff; }
       </div>
       <div class="sm-item" data-sm-tab="chat">
         <i class="xp-ico lg" data-ico="msn"></i>
-        <div><b>Windows Messenger</b><span class="sm-item-sub">P2P чат и обмен сменами</span></div>
+        <div><b>Chat XP</b><span class="sm-item-sub">P2P чат и обмен сменами</span></div>
       </div>
       <div class="sm-item" data-sm-tab="saper">
         <i class="xp-ico lg" data-ico="mine"></i>
@@ -863,7 +863,7 @@ body.dark-mode .msn-msg-sys { color: #66b2ff; }
     <div class="taskbar-item active" id="taskbar-cal-btn"><i class="xp-ico" data-ico="cal"></i> Calendar XP</div>
   </div>
   <div class="taskbar-tray">
-    <span id="tray-msn" title="Открыть Windows Messenger XP" style="cursor:pointer;"><i class="xp-ico" data-ico="msn"></i></span>
+    <span id="tray-msn" title="Открыть Chat XP" style="cursor:pointer;"><i class="xp-ico" data-ico="msn"></i></span>
     <span id="tray-holiday" title="Праздники РФ активны"><i class="xp-ico" data-ico="flag_ru"></i></span>
     <span id="tray-clock">00:00</span>
   </div>
@@ -2773,7 +2773,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=12').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=13').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>

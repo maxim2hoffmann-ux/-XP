@@ -803,6 +803,65 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
     transform-origin: bottom right;
   }
 }
+
+/* ТОЧЕЧНОЕ ВЫРАВНИВАНИЕ ПОЛЕЙ В МОДАЛЬНОМ ОКНЕ «СОБЫТИЯ И ДОХОД» */
+.xp-modal-form-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  align-items: end !important;
+  width: 100% !important;
+  margin-bottom: 8px !important;
+}
+.xp-modal-form-grid > div {
+  min-width: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.xp-modal-form-grid label {
+  display: block !important;
+  font-size: 11px !important;
+  margin-bottom: 4px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.xp-modal-form-grid input,
+.xp-modal-form-grid select {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  line-height: 36px !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  border-radius: 3px !important;
+  box-sizing: border-box !important;
+  font-size: 14px !important;
+}
+/* Выравниваем строку «Доход за день (₽)» внутри зелёной плашки */
+.xp-income-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+.xp-income-row input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 34px !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+  font-size: 15px !important;
+}
+@media (max-width: 380px) {
+  .xp-modal-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 </style>
 <script>
 window.xpDockSwitch = function(tabKey, btnEl) {
@@ -1251,7 +1310,7 @@ window.xpDockToggleStart = function(e) {
 
       <ul class="events-list" id="events-list"></ul>
       
-      <div class="dialog-row">
+      <div class="dialog-row xp-modal-form-grid">
         <div>
           <label>Время (пусто = заметка):</label>
           <input type="time" id="event-time">
@@ -3512,7 +3571,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=22').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=23').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>

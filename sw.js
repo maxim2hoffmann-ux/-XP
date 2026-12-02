@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calendar-xp-v22';
+const CACHE_NAME = 'calendar-xp-v23';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {

@@ -561,6 +561,44 @@ body.dark-mode .msn-msg-sys { color: #66b2ff; }
   align-items: center; justify-content: center; border-radius: 2px; color: #003399;
 }
 .msn-ttt-cell:hover { background: #dcebff; }
+
+/* Прокачка Финансов XP */
+.xp-fin-pro-box {
+  margin-top: 8px; padding: 8px; border: 1px solid var(--day-border);
+  border-radius: 4px; background: var(--day-bg); font-size: 11px;
+}
+.xp-fin-pro-hdr {
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: bold; margin-bottom: 6px; color: var(--text-color);
+}
+.xp-progress-track {
+  width: 100%; height: 16px; background: #fff; border: 1px solid #686868;
+  border-radius: 3px; padding: 2px; box-sizing: border-box;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.2); overflow: hidden; margin: 4px 0;
+}
+body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
+.xp-progress-fill {
+  height: 100%; width: 0%; transition: width 0.35s ease;
+  background: repeating-linear-gradient(
+    90deg,
+    #28d028 0px, #52e852 6px, #1ea81e 9px, transparent 9px, transparent 11px
+  );
+}
+.xp-fin-stats-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 6px;
+}
+.xp-fin-stat-card {
+  padding: 5px 7px; border: 1px solid var(--day-border); border-radius: 3px;
+  background: rgba(0, 84, 227, 0.06);
+}
+.xp-fin-stat-val { font-size: 13px; font-weight: bold; margin-top: 2px; }
+.xp-fin-shift-row {
+  display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 6px;
+}
+.xp-fin-shift-row input {
+  width: 72px; padding: 3px 5px; border: 1px solid #7f9db9; border-radius: 2px;
+  background: var(--day-bg); color: var(--text-color); font-size: 11px;
+}
 </style>
 </head>
 <body>
@@ -698,6 +736,46 @@ body.dark-mode .msn-msg-sys { color: #66b2ff; }
     </div>
 
     <ul class="fin-list" id="fin-list"></ul>
+  
+    <div class="xp-fin-pro-box" id="xp-fin-pro-panel">
+      <div class="xp-fin-pro-hdr">
+        <span>🎯 Цель накоплений</span>
+        <span id="fin-goal-pct">0%</span>
+      </div>
+      <div style="display:flex; gap:4px; align-items:center; margin-bottom:4px;">
+        <input type="text" id="fin-goal-name" placeholder="Название цели (напр. Отпуск)" style="flex:1; padding:3px 5px; border:1px solid #7f9db9; border-radius:2px; background:var(--day-bg); color:var(--text-color); font-size:11px;">
+        <input type="number" id="fin-goal-target" placeholder="Сумма ₽" style="width:85px; padding:3px 5px; border:1px solid #7f9db9; border-radius:2px; background:var(--day-bg); color:var(--text-color); font-size:11px;">
+      </div>
+      <div class="xp-progress-track">
+        <div class="xp-progress-fill" id="fin-goal-bar"></div>
+      </div>
+      <div id="fin-goal-caption" style="font-size:10px; opacity:0.85;">Укажите целевую сумму для расчёта прогресса</div>
+
+      <div class="xp-fin-stats-grid">
+        <div class="xp-fin-stat-card">
+          <div style="font-size:10px; opacity:0.75;">Прогноз по сменам (мес.)</div>
+          <div class="xp-fin-stat-val" id="fin-shift-forecast">0 ₽</div>
+        </div>
+        <div class="xp-fin-stat-card">
+          <div style="font-size:10px; opacity:0.75;">Динамика к прошл. мес.</div>
+          <div class="xp-fin-stat-val" id="fin-month-diff">—</div>
+        </div>
+      </div>
+
+      <div class="xp-fin-shift-row">
+        <span>Ставки:</span>
+        <input type="number" id="fin-rate-day" placeholder="День ₽" title="Ставка за дневную смену">
+        <input type="number" id="fin-rate-night" placeholder="Ночь ₽" title="Ставка за ночную смену">
+        <button class="xp-button" id="fin-apply-shifts-btn" style="font-size:11px; padding:3px 7px;" title="Добавить расчёт смен за текущий месяц в доходы">+ В доход</button>
+      </div>
+
+      <div style="display:flex; gap:5px; margin-top:8px; padding-top:6px; border-top:1px dashed var(--day-border);">
+        <button class="xp-button" id="xp-backup-export-btn" style="font-size:10px; padding:3px 7px;">💾 Скачать бэкап</button>
+        <button class="xp-button" id="xp-backup-import-btn" style="font-size:10px; padding:3px 7px;">📂 Загрузить бэкап</button>
+        <input type="file" id="xp-backup-file" accept=".json" style="display:none;">
+      </div>
+    </div>
+
   </div>
 
   <!-- ВКЛАДКА ПРИВЫЧКИ -->
@@ -2986,13 +3064,194 @@ if (urlRoom) {
   setTimeout(() => joinMsnRoom(urlRoom), 400);
 }
 
+/* 15. ПРОКАЧКА ДОХОДОВ: ЦЕЛИ, РАСЧЁТ СМЕН, АНАЛИТИКА И БЭКАП */
+(function initFinancePro() {
+  const goalNameEl = document.getElementById('fin-goal-name');
+  const goalTargetEl = document.getElementById('fin-goal-target');
+  const goalPctEl = document.getElementById('fin-goal-pct');
+  const goalBarEl = document.getElementById('fin-goal-bar');
+  const goalCapEl = document.getElementById('fin-goal-caption');
+  const shiftForecastEl = document.getElementById('fin-shift-forecast');
+  const monthDiffEl = document.getElementById('fin-month-diff');
+  const rateDayEl = document.getElementById('fin-rate-day');
+  const rateNightEl = document.getElementById('fin-rate-night');
+  const applyShiftsBtn = document.getElementById('fin-apply-shifts-btn');
+
+  if (!goalNameEl) return;
+
+  goalNameEl.value = localStorage.getItem('xp-fin-goal-name') || '';
+  goalTargetEl.value = localStorage.getItem('xp-fin-goal-target') || '';
+  rateDayEl.value = localStorage.getItem('xp-fin-rate-day') || '';
+  rateNightEl.value = localStorage.getItem('xp-fin-rate-night') || '';
+
+  function getStoredFinances() {
+    for (const k of Object.keys(localStorage)) {
+      if (k.toLowerCase().includes('fin') || k.toLowerCase().includes('money') || k.toLowerCase().includes('budget')) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k));
+          if (Array.isArray(parsed)) return { key: k, items: parsed };
+        } catch {}
+      }
+    }
+    return { key: 'xp-finances', items: [] };
+  }
+
+  function calcMonthlyShifts(year, month) {
+    let workCount = 0;
+    let nightCount = 0;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      if (typeof getShiftType === 'function') {
+        const st = getShiftType(new Date(year, month, d));
+        if (st === 'work') workCount++;
+        else if (st === 'night') nightCount++;
+      }
+    }
+    return { workCount, nightCount };
+  }
+
+  function refreshFinancePro() {
+    const { items } = getStoredFinances();
+    const now = typeof currentDate !== 'undefined' ? currentDate : new Date();
+    const curY = now.getFullYear();
+    const curM = now.getMonth();
+    const prevM = curM === 0 ? 11 : curM - 1;
+    const prevY = curM === 0 ? curY - 1 : curY;
+
+    let totalBalance = 0;
+    let curMonthInc = 0;
+    let prevMonthInc = 0;
+
+    items.forEach(it => {
+      const amt = Number(it.amount || it.sum || it.value || 0);
+      const isExp = it.type === 'expense' || it.type === 'exp' || amt < 0;
+      const absAmt = Math.abs(amt);
+      totalBalance += isExp ? -absAmt : absAmt;
+
+      const dStr = it.date || '';
+      if (dStr.startsWith(`${curY}-${String(curM + 1).padStart(2, '0')}`) && !isExp) {
+        curMonthInc += absAmt;
+      } else if (dStr.startsWith(`${prevY}-${String(prevM + 1).padStart(2, '0')}`) && !isExp) {
+        prevMonthInc += absAmt;
+      }
+    });
+
+    // Обновление прогресс-бара цели
+    const target = Number(goalTargetEl.value || 0);
+    if (target > 0) {
+      const saved = Math.max(0, totalBalance);
+      const pct = Math.min(100, Math.round((saved / target) * 100));
+      goalPctEl.textContent = pct + '%';
+      goalBarEl.style.width = pct + '%';
+      const left = Math.max(0, target - saved);
+      goalCapEl.textContent = left === 0
+        ? `🎉 Цель «${goalNameEl.value || 'Накопления'}» достигнута!`
+        : `Накоплено ${saved.toLocaleString('ru-RU')} ₽ из ${target.toLocaleString('ru-RU')} ₽ (осталось ${left.toLocaleString('ru-RU')} ₽)`;
+    } else {
+      goalPctEl.textContent = '0%';
+      goalBarEl.style.width = '0%';
+      goalCapEl.textContent = 'Укажите целевую сумму для расчёта прогресса';
+    }
+
+    // Прогноз по сменам из календаря
+    const { workCount, nightCount } = calcMonthlyShifts(curY, curM);
+    const rDay = Number(rateDayEl.value || 0);
+    const rNight = Number(rateNightEl.value || rDay);
+    const forecast = workCount * rDay + nightCount * rNight;
+    shiftForecastEl.textContent = `${forecast.toLocaleString('ru-RU')} ₽ (${workCount + nightCount} см.)`;
+
+    // Сравнение с прошлым месяцем
+    if (prevMonthInc > 0) {
+      const diffPct = Math.round(((curMonthInc - prevMonthInc) / prevMonthInc) * 100);
+      monthDiffEl.textContent = (diffPct >= 0 ? '+' : '') + diffPct + '%';
+      monthDiffEl.style.color = diffPct >= 0 ? '#1ea81e' : '#c33';
+    } else if (curMonthInc > 0) {
+      monthDiffEl.textContent = `+${curMonthInc.toLocaleString('ru-RU')} ₽`;
+      monthDiffEl.style.color = '#1ea81e';
+    } else {
+      monthDiffEl.textContent = 'Нет данных';
+      monthDiffEl.style.color = '';
+    }
+  }
+
+  [goalNameEl, goalTargetEl, rateDayEl, rateNightEl].forEach(el => {
+    el.addEventListener('input', () => {
+      localStorage.setItem('xp-fin-goal-name', goalNameEl.value);
+      localStorage.setItem('xp-fin-goal-target', goalTargetEl.value);
+      localStorage.setItem('xp-fin-rate-day', rateDayEl.value);
+      localStorage.setItem('xp-fin-rate-night', rateNightEl.value);
+      refreshFinancePro();
+    });
+  });
+
+  applyShiftsBtn.onclick = () => {
+    const now = typeof currentDate !== 'undefined' ? currentDate : new Date();
+    const { workCount, nightCount } = calcMonthlyShifts(now.getFullYear(), now.getMonth());
+    const rDay = Number(rateDayEl.value || 0);
+    const rNight = Number(rateNightEl.value || rDay);
+    const total = workCount * rDay + nightCount * rNight;
+    if (total <= 0) {
+      alert('Укажите ставку за смену и убедитесь, что в календаре отмечены смены.');
+      return;
+    }
+    const amtInput = document.querySelector('#finance-view input[type="number"]');
+    const descInput = document.querySelector('#finance-view input[type="text"]');
+    if (amtInput && descInput) {
+      amtInput.value = total;
+      descInput.value = `Смены за месяц (${workCount} дн. / ${nightCount} ноч.)`;
+      playSound('notify');
+      refreshFinancePro();
+    }
+  };
+
+  // Резервное копирование всех данных Calendar XP в JSON
+  const expBtn = document.getElementById('xp-backup-export-btn');
+  const impBtn = document.getElementById('xp-backup-import-btn');
+  const fileInp = document.getElementById('xp-backup-file');
+
+  expBtn.onclick = () => {
+    playSound('click');
+    const dump = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      dump[k] = localStorage.getItem(k);
+    }
+    const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `calendar-xp-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  };
+
+  impBtn.onclick = () => fileInp.click();
+  fileInp.onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const dump = JSON.parse(ev.target.result);
+        Object.entries(dump).forEach(([k, v]) => localStorage.setItem(k, v));
+        alert('Резервная копия восстановлена! Страница будет перезагружена.');
+        location.reload();
+      } catch {
+        alert('Ошибка чтения файла резервной копии.');
+      }
+    };
+    reader.readAsText(f);
+  };
+
+  setInterval(refreshFinancePro, 1500);
+  refreshFinancePro();
+})();
+
 /* ЗАПУСК */
 renderHabits();
 renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=14').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=15').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>

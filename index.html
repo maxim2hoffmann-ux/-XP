@@ -600,7 +600,11 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
   background: var(--day-bg); color: var(--text-color); font-size: 11px;
 }
 
-/* МОБИЛЬНЫЙ ДОК-БАР (TELEGRAM + WINDOWS XP STYLE) */
+/* ВЫРАВНИВАНИЕ МОДАЛЬНЫХ ОКОН И МОБИЛЬНЫЙ ДОК-БАР XP */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 .xp-mobile-dock {
   display: none;
 }
@@ -617,18 +621,32 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
   padding: 1px 2px;
+  pointer-events: none;
+}
+
+/* Выравниваем модальные окна и поля внутри них на всех экранах */
+.modal-content, .xp-modal, .dialog-box, [id*="modal"] > div {
+  max-width: calc(100vw - 16px) !important;
+  box-sizing: border-box !important;
+}
+.modal-content input,
+.modal-content select,
+.modal-content textarea,
+.xp-modal input,
+.xp-modal select,
+.xp-modal textarea {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
 }
 
 @media (max-width: 768px) {
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
   html, body {
     min-height: 100dvh;
     overflow-x: hidden !important;
   }
   body {
-    padding: 4px 4px calc(68px + env(safe-area-inset-bottom, 0px)) 4px !important;
+    padding: 4px 4px calc(70px + env(safe-area-inset-bottom, 0px)) 4px !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
@@ -637,7 +655,7 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
   .window, .xp-window, #main-window {
     width: 100% !important;
     max-width: 100% !important;
-    min-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: calc(100dvh - 78px - env(safe-area-inset-bottom, 0px)) !important;
     margin: 0 !important;
     border-radius: 10px 10px 8px 8px !important;
     display: flex !important;
@@ -653,31 +671,41 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
   .window-body[style*="display: none"] {
     display: none !important;
   }
-  /* Слегка опускаем сетку календаря и делаем ячейки чуть выше, чтобы заполнить свободное место */
   #calendar-view .calendar-grid, #calendar-view .days-grid {
-    margin-top: 10px !important;
-    margin-bottom: 10px !important;
+    margin-top: 8px !important;
+    margin-bottom: 8px !important;
   }
   #calendar-view .day-cell, #calendar-view .calendar-day {
     min-height: 44px !important;
   }
-  /* Скрываем старую верхнюю полосу вкладок и нижний десктопный taskbar */
+  /* Скрываем старую верхнюю полосу вкладок и старую десктопную панель задач */
   .window-tabs, .tabs-bar, .win-tabs, .taskbar {
     display: none !important;
   }
-  /* Выравниваем модальные окна и поля внутри них */
-  .modal-content, .xp-modal, .dialog-box, [id*="modal"] > div {
-    width: calc(100vw - 16px) !important;
-    max-width: 420px !important;
-    margin: 0 auto !important;
-    left: 0 !important;
-    right: 0 !important;
+  /* Исправляем наезд и кривизну полей «Время» и «Метка (цвет)» в окне событий */
+  .modal-content div[style*="display: flex"],
+  .modal-content div[style*="display:flex"],
+  .xp-modal div[style*="display: flex"],
+  .xp-modal div[style*="display:flex"],
+  .modal-row, .form-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
   }
-  .modal-content input, .modal-content select, .modal-content textarea,
-  .xp-modal input, .xp-modal select, .xp-modal textarea {
-    max-width: 100% !important;
+  .modal-content div[style*="display: flex"] > div,
+  .modal-content div[style*="display:flex"] > div,
+  .xp-modal div[style*="display: flex"] > div,
+  .xp-modal div[style*="display:flex"] > div,
+  .modal-row > div, .form-row > div {
+    flex: 1 1 100% !important;
     min-width: 0 !important;
     width: 100% !important;
+  }
+  .modal-content input,
+  .modal-content select,
+  .modal-content textarea {
+    width: 100% !important;
+    font-size: 16px !important;
   }
   input[type="text"], input[type="number"], input[type="time"], input[type="date"], select, textarea {
     font-size: 16px !important;
@@ -687,35 +715,37 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
     height: auto !important;
     min-height: 190px;
   }
+
+  /* Нижняя панель навигации */
   .xp-mobile-dock {
-    display: flex;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 99990;
+    display: flex !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 2147483000 !important;
     padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px)) 6px;
-    background: linear-gradient(180deg, rgba(36, 94, 219, 0.97) 0%, rgba(25, 65, 165, 0.99) 100%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: linear-gradient(180deg, rgba(36, 94, 219, 0.98) 0%, rgba(25, 65, 165, 1) 100%);
     border-top: 1px solid rgba(255, 255, 255, 0.35);
     box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.3);
     justify-content: space-around;
     align-items: stretch;
     gap: 4px;
+    pointer-events: auto !important;
+    touch-action: manipulation;
   }
   body.royale .xp-mobile-dock {
-    background: linear-gradient(180deg, rgba(44, 68, 118, 0.97) 0%, rgba(26, 42, 78, 0.99) 100%);
+    background: linear-gradient(180deg, rgba(44, 68, 118, 0.98) 0%, rgba(26, 42, 78, 1) 100%);
   }
   body.dark-mode .xp-mobile-dock {
-    background: linear-gradient(180deg, rgba(32, 34, 40, 0.97) 0%, rgba(18, 20, 24, 0.99) 100%);
+    background: linear-gradient(180deg, rgba(32, 34, 40, 0.98) 0%, rgba(18, 20, 24, 1) 100%);
     border-top-color: rgba(255, 255, 255, 0.14);
   }
   .xp-dock-btn {
     flex: 1;
     border: 1px solid transparent;
     background: transparent;
-    color: rgba(255, 255, 255, 0.88);
+    color: rgba(255, 255, 255, 0.9);
     border-radius: 8px;
     padding: 5px 2px 4px;
     display: flex;
@@ -726,8 +756,12 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
     font-family: Tahoma, sans-serif;
     font-size: 10px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    pointer-events: auto !important;
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+  }
+  .xp-dock-btn svg, .xp-dock-btn span {
+    pointer-events: none;
   }
   .xp-dock-btn svg {
     width: 18px;
@@ -736,11 +770,11 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
     filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35));
   }
   .xp-dock-btn.active {
-    background: rgba(255, 255, 255, 0.22);
-    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.45);
     color: #fff;
     font-weight: bold;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
   .xp-dock-btn.dock-start {
     background: linear-gradient(180deg, #49b849 0%, #2d8a2d 100%);
@@ -749,25 +783,22 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
     font-weight: bold;
     max-width: 68px;
   }
-  .xp-dock-btn.dock-start:active {
-    transform: scale(0.95);
-  }
   /* Меню Пуск поверх всех элементов прямо над док-баром */
   #start-menu, .start-menu {
     position: fixed !important;
-    z-index: 99999 !important;
-    bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 2147483500 !important;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
     left: auto !important;
     right: 8px !important;
     max-height: 75dvh;
     overflow-y: auto;
   }
-  /* Ставим Скрепыша в нижний правый угол над док-баром, чтобы он не перекрывал кнопки */
+  /* Скрепыш в свободном пространстве над док-баром */
   #clippy, .clippy-box, .clippy-container, [id*="clippy"] {
     position: fixed !important;
     right: 10px !important;
     bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
-    z-index: 99980 !important;
+    z-index: 2147482000 !important;
     transform: scale(0.9);
     transform-origin: bottom right;
   }
@@ -3527,7 +3558,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=18').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=20').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>

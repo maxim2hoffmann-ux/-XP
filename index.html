@@ -1469,6 +1469,156 @@ body.modern-ui .xp-dock-btn.dock-start .xp-dock-glass-tile {
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
 }
 
+
+/* =====================================================================
+   ПОЛИРОВКА MODERN UI (V29): РОВНАЯ ШАПКА, МЕНЮ, ДОК-БАР И ЧАТ
+   ===================================================================== */
+/* 1. Верхняя шапка: убираем обрезание "C..." и лишние кнопки окна XP */
+body.modern-ui .title-bar,
+body.modern-ui .window-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  padding: 8px 10px !important;
+  flex-wrap: nowrap !important;
+}
+body.modern-ui .title-bar-text,
+body.modern-ui .window-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  flex-shrink: 0 !important;
+  min-width: max-content !important;
+}
+body.modern-ui .title-bar-controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-shrink: 1 !important;
+}
+/* Скрываем кнопки свернуть (_) и закрыть (x) окна в современном режиме */
+body.modern-ui .title-bar-controls button:nth-last-child(-n+2) {
+  display: none !important;
+}
+body.modern-ui .title-bar button,
+body.modern-ui .window-header button {
+  padding: 3px 6px !important;
+  font-size: 11px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+}
+
+/* 2. Меню: убираем синюю полосу XP, выравниваем шапку и нижние кнопки */
+body.modern-ui #start-menu,
+body.modern-ui .start-menu {
+  padding: 0 !important;
+  width: calc(100vw - 24px) !important;
+  max-width: 360px !important;
+}
+body.modern-ui #sm-ui-mode-btn {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 10px 14px !important;
+  font-size: 13px !important;
+  text-align: center !important;
+}
+body.modern-ui.dark-mode #sm-ui-mode-btn {
+  background: #1f242d !important;
+  color: #f8fafc !important;
+  border-bottom-color: #2d3340 !important;
+}
+/* Синий баннер внутри меню делаем светлым и современным */
+body.modern-ui #start-menu .sm-header,
+body.modern-ui #start-menu .start-header,
+body.modern-ui #start-menu > div[style*="linear-gradient"],
+body.modern-ui #start-menu > div:nth-child(2) {
+  background: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 10px 14px !important;
+  text-shadow: none !important;
+}
+body.modern-ui.dark-mode #start-menu .sm-header,
+body.modern-ui.dark-mode #start-menu .start-header,
+body.modern-ui.dark-mode #start-menu > div:nth-child(2) {
+  background: #1c2028 !important;
+  color: #f8fafc !important;
+  border-bottom-color: #2d3340 !important;
+}
+body.modern-ui #start-menu .sm-header *,
+body.modern-ui #start-menu > div:nth-child(2) * {
+  color: inherit !important;
+  text-shadow: none !important;
+}
+/* Нижняя панель меню (Перезагрузка / Выключение) */
+body.modern-ui #start-menu > div:last-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  background: #f8fafc !important;
+  background-image: none !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+body.modern-ui.dark-mode #start-menu > div:last-child {
+  background: #1c2028 !important;
+  border-top-color: #2d3340 !important;
+}
+body.modern-ui #start-menu > div:last-child button {
+  flex: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  border-radius: 10px !important;
+  white-space: nowrap !important;
+}
+
+/* 3. Нижний док-бар: подписи видны у всех кнопок, иконка активной кнопки белая на синем фоне */
+body.modern-ui .xp-dock-btn {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 5px 2px !important;
+}
+body.modern-ui .xp-dock-btn > span:last-child {
+  display: block !important;
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+body.modern-ui .xp-dock-btn.active .xp-dock-glass-tile svg * {
+  stroke: #ffffff !important;
+}
+body.modern-ui .xp-dock-btn.active .xp-dock-glass-tile svg [fill]:not([fill="none"]) {
+  fill: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* 4. Современный аватар в Чате вместо жёлтого хомяка */
+body.modern-ui .msn-avatar,
+body.modern-ui #chat-avatar,
+body.modern-ui .chat-avatar {
+  background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%) !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12) !important;
+}
+
 </style>
 <script>
 window.xpDockSwitch = function(tabKey, btnEl) {
@@ -4179,7 +4329,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=28').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=29').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
@@ -4239,119 +4389,80 @@ document.addEventListener('DOMContentLoaded', function() {
   var xpDockBackup = null;
   var xpIconsBackup = [];
   var xpTextsBackup = [];
+  var chatAvatarBackup = null;
 
-  // Набор уникальных объёмных векторных иконок (ни одна не повторяется)
   var uniqueSVGs = {
-    // 1. Главный значок приложения (календарь с красной шапкой и датой)
     appLogo: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="3" y="4" width="18" height="17" rx="4" fill="#fff" stroke="#2563eb" stroke-width="1.8"/><path d="M3 8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v1.5H3V8z" fill="#ef4444"/><circle cx="8" cy="14" r="1.3" fill="#2563eb"/><circle cx="12" cy="14" r="1.3" fill="#2563eb"/><circle cx="16" cy="14" r="1.3" fill="#94a3b8"/><circle cx="8" cy="17.5" r="1.3" fill="#94a3b8"/><circle cx="12" cy="17.5" r="1.3" fill="#2563eb"/></svg>',
-
-    // 2. Таймер Помодоро в шапке (секундомер)
     pomodoroHeader: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="13" r="7.5" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="1.8"/><path d="M12 9v4.2l2.8 1.8" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 2.5h5M12 2.5v3" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/></svg>',
-
-    // 3. Звук (динамик со звуковыми волнами)
     sound: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M11 5L6.5 9H3v6h3.5L11 19V5z" fill="rgba(37,99,235,0.2)" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/></svg>',
-
-    // 4. Ночной режим (полумесяц со звёздочкой)
     moon: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="rgba(99,102,241,0.22)" stroke="#4f46e5" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6L17 4z" fill="#6366f1"/></svg>',
-
-    // 5. Стрелка влево (предыдущий месяц)
     arrowLeft: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M15 5l-7 7 7 7" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-
-    // 6. Стрелка вправо (следующий месяц)
     arrowRight: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M9 5l7 7-7 7" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-
-    // 7. Новая задача (плюс в круге)
     plus: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="8.5" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" stroke="#059669" stroke-width="2" stroke-linecap="round"/></svg>',
-
-    // 8. Таймер в меню (песочные часы / фокус)
     timerMenu: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M7 3h10M7 21h10M8 3c0 4.5 4 5.5 4 9s-4 4.5-4 9M16 3c0 4.5-4 5.5-4 9s4 4.5 4 9" stroke="#f97316" stroke-width="1.8" stroke-linecap="round"/></svg>',
-
-    // 9. Календарь в меню (сетка дней)
     calendarMenu: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="3" y="4" width="18" height="17" rx="4" fill="rgba(37,99,235,0.15)" stroke="#2563eb" stroke-width="1.8"/><path d="M3 9.5h18M8 2.5v3M16 2.5v3" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>',
-
-    // 10. Финансы (банковская карта / кошелёк)
     coin: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5" fill="rgba(245,158,11,0.2)" stroke="#d97706" stroke-width="1.8"/><path d="M2.5 10h19" stroke="#d97706" stroke-width="1.8"/><circle cx="16.5" cy="14.5" r="1.4" fill="#d97706"/></svg>',
-
-    // 11. Привычки (галочка в капсуле)
     check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="rgba(34,197,94,0.2)" stroke="#16a34a" stroke-width="1.8"/><path d="M8 12.2l2.8 2.8 5.2-5.6" stroke="#16a34a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-
-    // 12. Блокнот / Стикеры (лист с загнутым уголком)
     notes: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="rgba(234,179,8,0.2)" stroke="#ca8a04" stroke-width="1.8"/><path d="M14 3v5h5M8 12h8M8 16h5" stroke="#ca8a04" stroke-width="1.7" stroke-linecap="round"/></svg>',
-
-    // 13. Калькулятор
     calc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="4" y="2.5" width="16" height="19" rx="3.5" fill="rgba(14,165,233,0.18)" stroke="#0284c7" stroke-width="1.8"/><rect x="7.5" y="5.5" width="9" height="3.5" rx="1" fill="#0284c7"/><circle cx="8.5" cy="12.5" r="1" fill="#0284c7"/><circle cx="12" cy="12.5" r="1" fill="#0284c7"/><circle cx="15.5" cy="12.5" r="1" fill="#0284c7"/><circle cx="8.5" cy="16.5" r="1" fill="#0284c7"/><circle cx="12" cy="16.5" r="1" fill="#0284c7"/><circle cx="15.5" cy="16.5" r="1" fill="#0284c7"/></svg>',
-
-    // 14. Чат (два облачка диалога)
     chat: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M20 11.5c0 4.1-3.6 7.5-8 7.5-1.3 0-2.5-.3-3.6-.8L4 19.5l1.3-3.6A7.2 7.2 0 0 1 4 11.5C4 7.4 7.6 4 12 4s8 3.4 8 7.5z" fill="rgba(59,130,246,0.2)" stroke="#2563eb" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9.2" cy="11.5" r="1" fill="#2563eb"/><circle cx="12" cy="11.5" r="1" fill="#2563eb"/><circle cx="14.8" cy="11.5" r="1" fill="#2563eb"/></svg>',
-
-    // 15. Сапёр (игровой джойстик / кристалл)
     game: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="2.5" y="6.5" width="19" height="11" rx="4.5" fill="rgba(168,85,247,0.2)" stroke="#9333ea" stroke-width="1.8"/><path d="M7.5 10v4M5.5 12h4" stroke="#9333ea" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="11" r="1.1" fill="#9333ea"/><circle cx="17.5" cy="13" r="1.1" fill="#9333ea"/></svg>',
-
-    // 16. Сохранить бэкап (облако со стрелкой вниз)
     save: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M6.5 19h11a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.6 9.5 4 4 0 0 0 6.5 19z" fill="rgba(6,182,212,0.18)" stroke="#0891b2" stroke-width="1.8"/><path d="M12 11v5m0 0l-2-2m2 2l2-2" stroke="#0891b2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-
-    // 17. В телефон (.ics) (смартфон)
     phone: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="rgba(59,130,246,0.16)" stroke="#2563eb" stroke-width="1.8"/><path d="M10.5 5.5h3" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18" r="1" fill="#2563eb"/></svg>',
-
-    // 18. Сменить тему (палитра)
     theme: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="8.5" fill="rgba(236,72,153,0.16)" stroke="#db2777" stroke-width="1.8"/><circle cx="9.5" cy="9.5" r="1.2" fill="#db2777"/><circle cx="14.5" cy="9.5" r="1.2" fill="#f59e0b"/><circle cx="9.5" cy="14.5" r="1.2" fill="#2563eb"/><circle cx="14.5" cy="14.5" r="1.2" fill="#10b981"/></svg>',
-
-    // 19. Подсказки (лампочка идеи)
     help: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z" fill="rgba(245,158,11,0.22)" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-
-    // 20. Перезагрузка (круговая стрелка)
     refresh: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M20 11a8 8 0 1 0-2.3 5.7" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/><path d="M20 4v7h-7" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-
-    // 21. Выключение (кнопка питания)
     power: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M18.36 6.64a9 9 0 1 1-12.73 0" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="2.5" x2="12" y2="11.5" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/></svg>',
-
-    // 22. Резервная уникальная (звезда)
-    star: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><polygon points="12 3 14.8 8.8 21 9.7 16.5 14.1 17.6 20.3 12 17.3 6.4 20.3 7.5 14.1 3 9.7 9.2 8.8 12 3" fill="rgba(245,158,11,0.2)" stroke="#d97706" stroke-width="1.7" stroke-linejoin="round"/></svg>'
+    userProfile: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="8.5" r="3.5" fill="rgba(37,99,235,0.2)" stroke="#2563eb" stroke-width="1.8"/><path d="M5.5 19.5c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>'
   };
 
   var modernDockSVGs = {
-    calendar: '<span class="xp-dock-glass-tile">' + uniqueSVGs.appLogo + '</span>',
-    finance: '<span class="xp-dock-glass-tile">' + uniqueSVGs.coin + '</span>',
-    chat: '<span class="xp-dock-glass-tile">' + uniqueSVGs.chat + '</span>',
-    habits: '<span class="xp-dock-glass-tile">' + uniqueSVGs.check + '</span>'
+    calendar: '<span class="xp-dock-glass-tile">' + uniqueSVGs.appLogo + '</span><span>Календарь</span>',
+    finance: '<span class="xp-dock-glass-tile">' + uniqueSVGs.coin + '</span><span>Доходы</span>',
+    chat: '<span class="xp-dock-glass-tile">' + uniqueSVGs.chat + '</span><span>Чат</span>',
+    habits: '<span class="xp-dock-glass-tile">' + uniqueSVGs.check + '</span><span>Привычки</span>'
   };
 
-  var modernMenuSVG = '<span class="xp-dock-glass-tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="2"/><rect x="14" y="14" width="6.5" height="6.5" rx="2"/></svg></span>';
+  var modernMenuHTML = '<span class="xp-dock-glass-tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="2"/><rect x="14" y="14" width="6.5" height="6.5" rx="2"/></svg></span><span>Меню</span>';
 
   function detectUniqueIconKey(el, index) {
     var ico = (el.getAttribute('data-ico') || '').toLowerCase();
     var p = el.parentElement;
     var btn = el.closest('button, [onclick], .start-item, .title-bar, .window-header');
-    var ctx = (ico + ' ' + (p ? p.textContent : '') + ' ' + (btn ? (btn.id + ' ' + btn.className + ' ' + (btn.getAttribute('onclick') || '') + ' ' + (btn.getAttribute('title') || '')) : '')).toLowerCase();
+    var ownText = (p ? p.textContent : '').toLowerCase();
+    var ctx = (ico + ' ' + ownText + ' ' + (btn ? (btn.id + ' ' + btn.className + ' ' + (btn.getAttribute('onclick') || '') + ' ' + (btn.getAttribute('title') || '')) : '')).toLowerCase();
 
-    // 1. Проверяем стрелки переключения месяца
-    if (ico.includes('left') || ico.includes('prev') || ctx.includes('prevmonth') || ctx.includes('prev-month') || ctx.includes('назад')) return 'arrowLeft';
-    if (ico.includes('right') || ico.includes('next') || ctx.includes('nextmonth') || ctx.includes('next-month') || ctx.includes('вперед') || ctx.includes('вперёд')) return 'arrowRight';
+    // 1. Сначала проверяем точные пункты меню, чтобы "Финансы (Доходы и смены)" не путались с "Календарь (Сетка и доходы)"
+    if (ownText.includes('финансы')) return 'coin';
+    if (ownText.includes('сетка и доходы') || ownText.trim().startsWith('календарь')) return 'calendarMenu';
+    if (ownText.includes('новая задача')) return 'plus';
+    if (ownText.includes('таймер помодоро')) return 'timerMenu';
+    if (ownText.includes('трекер привычек')) return 'check';
+    if (ownText.includes('блокнот')) return 'notes';
+    if (ownText.includes('калькулятор')) return 'calc';
+    if (ownText.includes('p2p чат') || ownText.trim().startsWith('чат')) return 'chat';
+    if (ownText.includes('сапёр') || ownText.includes('сапер')) return 'game';
+    if (ownText.includes('сохранить бэкап')) return 'save';
+    if (ownText.includes('в телефон')) return 'phone';
+    if (ownText.includes('сменить тему')) return 'theme';
+    if (ownText.includes('ночной режим')) return 'moon';
+    if (ownText.includes('звук вкл')) return 'sound';
+    if (ownText.includes('подсказки') || ownText.includes('скрепыш')) return 'help';
+    if (ownText.includes('перезагрузка')) return 'refresh';
+    if (ownText.includes('выключение')) return 'power';
 
-    // 2. Элементы верхней шапки
-    if (el.closest('.title-bar-text, .window-title') || ctx.includes('calendar xp') || ctx.includes('cal...')) return 'appLogo';
-    if (ctx.includes('25:00') || ctx.includes('pomodoro') && !ctx.includes('старт / пауза')) return 'pomodoroHeader';
-    if (ico.includes('sound') || ico.includes('vol') || ico.includes('mute') || ctx.includes('звук') || ctx.includes('togglesound')) return 'sound';
-    if (ico.includes('moon') || ico.includes('dark') || ico.includes('night') || ctx.includes('ночн') || ctx.includes('toggledark')) return 'moon';
+    // 2. Главный логотип в шапке или заголовке меню
+    if (el.closest('.title-bar-text, .window-title, .sm-header, .start-header') || ownText.trim() === 'calendar' || ownText.trim() === 'calendar xp' || ownText.trim() === 'c...') {
+      return 'appLogo';
+    }
 
-    // 3. Пункты меню
-    if (ctx.includes('новая') || ico.includes('plus') || ico.includes('add')) return 'plus';
-    if (ctx.includes('помодоро') || ctx.includes('таймер') || ico.includes('tomato')) return 'timerMenu';
-    if (ctx.includes('финанс') || ctx.includes('доход') || ico.includes('coin') || ico.includes('ruble')) return 'coin';
-    if (ctx.includes('привыч') || ico.includes('check') || ico.includes('habit')) return 'check';
-    if (ctx.includes('блокнот') || ctx.includes('стикер') || ico.includes('note')) return 'notes';
-    if (ctx.includes('калькулятор') || ico.includes('calc')) return 'calc';
-    if (ctx.includes('чат') || ctx.includes('chat') || ico.includes('msn')) return 'chat';
-    if (ctx.includes('сапёр') || ctx.includes('сапер') || ico.includes('mine') || ico.includes('bomb')) return 'game';
-    if (ctx.includes('бэкап') || ico.includes('save') || ico.includes('disk')) return 'save';
-    if (ctx.includes('телефон') || ctx.includes('ics') || ico.includes('phone')) return 'phone';
-    if (ctx.includes('сменить тему') || ico.includes('theme') || ico.includes('palette')) return 'theme';
-    if (ctx.includes('скрепыш') || ctx.includes('подсказ') || ico.includes('clippy') || ico.includes('help')) return 'help';
-    if (ctx.includes('перезагруз') || ico.includes('restart') || ico.includes('reload')) return 'refresh';
-    if (ctx.includes('выключ') || ico.includes('power') || ico.includes('off')) return 'power';
-    if (ctx.includes('сетка и доходы') || ctx.includes('календарь')) return 'calendarMenu';
+    // 3. Остальные кнопки шапки и стрелки месяца
+    if (ctx.includes('25:00') || ctx.includes('pomodoro')) return 'pomodoroHeader';
+    if (ico.includes('sound') || ico.includes('vol') || ctx.includes('togglesound')) return 'sound';
+    if (ico.includes('moon') || ico.includes('dark') || ctx.includes('toggledark')) return 'moon';
+    if (ico.includes('left') || ico.includes('prev') || ctx.includes('prevmonth')) return 'arrowLeft';
+    if (ico.includes('right') || ico.includes('next') || ctx.includes('nextmonth')) return 'arrowRight';
 
-    // Если у кнопки-стрелки нет текста (например, кнопки < и > вокруг названия месяца), определяем по позиции
     if (btn && (btn.textContent || '').trim() === '') {
       var prevSibling = btn.previousElementSibling;
       var nextSibling = btn.nextElementSibling;
@@ -4363,8 +4474,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }
 
-    var fallbackKeys = ['star', 'calendarMenu', 'theme', 'help'];
-    return fallbackKeys[index % fallbackKeys.length];
+    return 'appLogo';
   }
 
   function replaceAllRetroIcons(isModern) {
@@ -4377,13 +4487,24 @@ document.addEventListener('DOMContentLoaded', function() {
       xpIconsBackup.forEach(function(item, idx) {
         var key = detectUniqueIconKey(item.el, idx);
         item.el.classList.add('modern-vec-icon');
-        item.el.innerHTML = uniqueSVGs[key] || uniqueSVGs.star;
+        item.el.innerHTML = uniqueSVGs[key] || uniqueSVGs.appLogo;
       });
     } else if (xpIconsBackup.length > 0) {
       xpIconsBackup.forEach(function(item) {
         item.el.className = item.cls;
         item.el.innerHTML = item.html;
       });
+    }
+  }
+
+  function replaceChatAvatar(isModern) {
+    var av = document.querySelector('.msn-avatar, #chat-avatar, .chat-avatar');
+    if (!av) return;
+    if (isModern) {
+      if (chatAvatarBackup === null) chatAvatarBackup = av.innerHTML;
+      av.innerHTML = uniqueSVGs.userProfile;
+    } else if (chatAvatarBackup !== null) {
+      av.innerHTML = chatAvatarBackup;
     }
   }
 
@@ -4468,14 +4589,13 @@ document.addEventListener('DOMContentLoaded', function() {
       if (isModern) {
         dock.querySelectorAll('.xp-dock-btn[data-dock-tab]').forEach(function(b) {
           var key = b.getAttribute('data-dock-tab');
-          var label = key === 'chat' ? 'Чат' : (b.querySelector('span') ? b.querySelector('span').textContent : '');
           if (modernDockSVGs[key]) {
-            b.innerHTML = modernDockSVGs[key] + '<span>' + label + '</span>';
+            b.innerHTML = modernDockSVGs[key];
           }
         });
         var startBtn = document.getElementById('mobile-start-btn');
         if (startBtn) {
-          startBtn.innerHTML = modernMenuSVG + '<span>Меню</span>';
+          startBtn.innerHTML = modernMenuHTML;
         }
       } else if (xpDockBackup) {
         dock.querySelectorAll('button').forEach(function(b, idx) {
@@ -4485,6 +4605,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     replaceAllRetroIcons(isModern);
+    replaceChatAvatar(isModern);
     replaceAllXPMentions(isModern);
 
     var btn = document.getElementById('ui-mode-toggle');

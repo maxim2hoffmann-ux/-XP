@@ -599,6 +599,113 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
   width: 72px; padding: 3px 5px; border: 1px solid #7f9db9; border-radius: 2px;
   background: var(--day-bg); color: var(--text-color); font-size: 11px;
 }
+
+/* МОБИЛЬНЫЙ ДОК-БАР (TELEGRAM + WINDOWS XP STYLE) */
+.xp-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 4px 4px calc(66px + env(safe-area-inset-bottom, 0px)) 4px !important;
+    align-items: flex-start !important;
+  }
+  .xp-window, #main-window {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 10px 10px 8px 8px !important;
+  }
+  .window-tabs {
+    display: none !important;
+  }
+  .taskbar {
+    display: none !important;
+  }
+  .window-body {
+    padding: 8px !important;
+  }
+  /* Предотвращаем авто-зум Safari на iPhone при фокусе в полях ввода */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+  .msn-chat-log {
+    height: calc(100dvh - 335px) !important;
+    min-height: 185px;
+  }
+  .xp-mobile-dock {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px)) 6px;
+    background: linear-gradient(180deg, rgba(36, 94, 219, 0.96) 0%, rgba(25, 65, 165, 0.98) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.28);
+    justify-content: space-around;
+    align-items: stretch;
+    gap: 4px;
+  }
+  body.royale .xp-mobile-dock {
+    background: linear-gradient(180deg, rgba(44, 68, 118, 0.96) 0%, rgba(26, 42, 78, 0.98) 100%);
+  }
+  body.dark-mode .xp-mobile-dock {
+    background: linear-gradient(180deg, rgba(32, 34, 40, 0.96) 0%, rgba(18, 20, 24, 0.98) 100%);
+    border-top-color: rgba(255, 255, 255, 0.14);
+  }
+  .xp-dock-btn {
+    flex: 1;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.82);
+    border-radius: 8px;
+    padding: 5px 2px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-family: Tahoma, sans-serif;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .xp-dock-btn .xp-ico {
+    width: 18px;
+    height: 18px;
+    transform: scale(1.1);
+  }
+  .xp-dock-btn.active {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font-weight: bold;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .xp-dock-btn.dock-start {
+    background: linear-gradient(180deg, #49b849 0%, #2d8a2d 100%);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+    font-weight: bold;
+    max-width: 68px;
+  }
+  .xp-dock-btn.dock-start:active {
+    transform: scale(0.95);
+  }
+  /* Позиционируем меню Пуск прямо над нижним док-баром */
+  #start-menu, .start-menu {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    left: auto !important;
+    right: 8px !important;
+    max-height: 75dvh;
+    overflow-y: auto;
+  }
+}
 </style>
 </head>
 <body>
@@ -3245,15 +3352,88 @@ if (urlRoom) {
   refreshFinancePro();
 })();
 
+/* 16. МОБИЛЬНЫЙ ДОК-БАР В СТИЛЕ TELEGRAM + XP */
+(function initMobileDock() {
+  const dock = document.getElementById('xp-mobile-dock');
+  if (!dock) return;
+  const dockBtns = dock.querySelectorAll('.xp-dock-btn[data-dock-tab]');
+  const mobileStartBtn = document.getElementById('mobile-start-btn');
+
+  function syncDockActive(tabName) {
+    dockBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.dockTab === tabName);
+    });
+  }
+
+  dockBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      playSound('click');
+      const targetTab = btn.dataset.dockTab;
+      if (typeof switchTab === 'function') switchTab(targetTab);
+      syncDockActive(targetTab);
+      const sm = document.getElementById('start-menu') || document.querySelector('.start-menu');
+      if (sm) sm.style.display = 'none';
+    });
+  });
+
+  // Синхронизируем активную кнопку дока, если вкладку переключили через меню «Пуск» или трей
+  if (typeof switchTab === 'function') {
+    const origSwitchTab = switchTab;
+    window.switchTab = function(tabName) {
+      origSwitchTab(tabName);
+      syncDockActive(tabName);
+    };
+  }
+
+  if (mobileStartBtn) {
+    mobileStartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playSound('click');
+      const desktopStart = document.getElementById('start-btn') || document.querySelector('.start-button');
+      if (desktopStart) {
+        desktopStart.click();
+      } else {
+        const sm = document.getElementById('start-menu') || document.querySelector('.start-menu');
+        if (sm) sm.style.display = sm.style.display === 'block' ? 'none' : 'block';
+      }
+    });
+  }
+})();
+
 /* ЗАПУСК */
 renderHabits();
 renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=15').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=16').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
+
+<!-- МОБИЛЬНАЯ НИЖНЯЯ ПАНЕЛЬ (TELEGRAM + XP) -->
+<nav class="xp-mobile-dock" id="xp-mobile-dock" aria-label="Мобильная навигация">
+  <button class="xp-dock-btn active" data-dock-tab="calendar">
+    <i class="xp-ico" data-ico="cal"></i>
+    <span>Календарь</span>
+  </button>
+  <button class="xp-dock-btn" data-dock-tab="finance">
+    <i class="xp-ico" data-ico="coin"></i>
+    <span>Доходы</span>
+  </button>
+  <button class="xp-dock-btn" data-dock-tab="chat">
+    <i class="xp-ico" data-ico="msn"></i>
+    <span>Chat XP</span>
+  </button>
+  <button class="xp-dock-btn" data-dock-tab="habits">
+    <i class="xp-ico" data-ico="check"></i>
+    <span>Привычки</span>
+  </button>
+  <button class="xp-dock-btn dock-start" id="mobile-start-btn" type="button">
+    <span style="font-size:15px; line-height:1;">🪟</span>
+    <span>Пуск</span>
+  </button>
+</nav>
+
 </body>
 </html>

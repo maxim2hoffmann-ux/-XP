@@ -605,27 +605,65 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
   display: none;
 }
 
+.xp-logo-badge {
+  font-family: 'Trebuchet MS', Tahoma, sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  background: linear-gradient(180deg, #fff59d 0%, #ff9800 55%, #e65100 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
+  padding: 1px 2px;
+}
+
 @media (max-width: 768px) {
   *, *::before, *::after {
     box-sizing: border-box;
   }
-  body {
-    padding: 4px 4px calc(70px + env(safe-area-inset-bottom, 0px)) 4px !important;
-    align-items: flex-start !important;
+  html, body {
+    min-height: 100dvh;
     overflow-x: hidden !important;
+  }
+  body {
+    padding: 4px 4px calc(68px + env(safe-area-inset-bottom, 0px)) 4px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
   }
   .window, .xp-window, #main-window {
     width: 100% !important;
     max-width: 100% !important;
+    min-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)) !important;
     margin: 0 !important;
     border-radius: 10px 10px 8px 8px !important;
-  }
-  /* Скрываем старую верхнюю полосу вкладок (она заменена нижним док-баром) и нижний taskbar */
-  .window-tabs, .tabs-bar, .win-tabs, .taskbar {
-    display: none !important;
+    display: flex !important;
+    flex-direction: column !important;
   }
   .window-body {
-    padding: 8px !important;
+    flex: 1 !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 8px !important;
+  }
+  .window-body[style*="display: none"] {
+    display: none !important;
+  }
+  /* Слегка опускаем сетку календаря и делаем ячейки чуть выше, чтобы заполнить свободное место */
+  #calendar-view .calendar-grid, #calendar-view .days-grid {
+    margin-top: 10px !important;
+    margin-bottom: 10px !important;
+  }
+  #calendar-view .day-cell, #calendar-view .calendar-day {
+    min-height: 44px !important;
+  }
+  /* Скрываем старую верхнюю полосу вкладок и нижний десктопный taskbar */
+  .window-tabs, .tabs-bar, .win-tabs, .taskbar {
+    display: none !important;
   }
   /* Выравниваем модальные окна и поля внутри них */
   .modal-content, .xp-modal, .dialog-box, [id*="modal"] > div {
@@ -634,21 +672,19 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
     margin: 0 auto !important;
     left: 0 !important;
     right: 0 !important;
-    box-sizing: border-box !important;
   }
   .modal-content input, .modal-content select, .modal-content textarea,
   .xp-modal input, .xp-modal select, .xp-modal textarea {
     max-width: 100% !important;
     min-width: 0 !important;
     width: 100% !important;
-    box-sizing: border-box !important;
   }
-  /* Предотвращаем авто-зум Safari на iPhone без поломки ширины инпутов */
   input[type="text"], input[type="number"], input[type="time"], input[type="date"], select, textarea {
     font-size: 16px !important;
   }
   .msn-chat-log {
-    height: calc(100dvh - 320px) !important;
+    flex: 1 !important;
+    height: auto !important;
     min-height: 190px;
   }
   .xp-mobile-dock {
@@ -726,9 +762,14 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
     max-height: 75dvh;
     overflow-y: auto;
   }
-  /* Поднимаем скрепку-помощника над нижней панелью */
-  #clippy, .clippy-box, [id*="clippy"] {
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  /* Ставим Скрепыша в нижний правый угол над док-баром, чтобы он не перекрывал кнопки */
+  #clippy, .clippy-box, .clippy-container, [id*="clippy"] {
+    position: fixed !important;
+    right: 10px !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 99980 !important;
+    transform: scale(0.9);
+    transform-origin: bottom right;
   }
 }
 </style>
@@ -3388,57 +3429,96 @@ if (urlRoom) {
     return document.getElementById('start-menu') || document.querySelector('.start-menu');
   }
 
+  function closeStartMenu() {
+    const sm = getStartMenuEl();
+    if (sm) {
+      sm.classList.remove('open', 'show', 'active');
+      sm.style.display = 'none';
+    }
+  }
+
   function syncDockActive(tabName) {
     dockBtns.forEach(btn => {
       btn.classList.toggle('active', btn.dataset.dockTab === tabName);
     });
   }
 
+  function activateTabReliably(tabName) {
+    closeStartMenu();
+    syncDockActive(tabName);
+
+    // 1) Кликаем по соответствующей вкладке .win-tab[data-tab="..."]
+    const tabEl = document.querySelector(`.win-tab[data-tab="${tabName}"], [data-tab="${tabName}"]`);
+    if (tabEl) {
+      tabEl.click();
+    }
+
+    // 2) Гарантированно переключаем видимость экранов, даже если обработчик вкладки не сработал
+    const viewMap = {
+      calendar: 'calendar-view',
+      finance: 'finance-view',
+      habits: 'habits-view',
+      notes: 'notes-view',
+      calc: 'calc-view',
+      chat: 'chat-view',
+      saper: 'minesweeper-view'
+    };
+    const targetId = viewMap[tabName] || (tabName + '-view');
+    const targetView = document.getElementById(targetId);
+    if (targetView) {
+      document.querySelectorAll('.window-body').forEach(el => {
+        el.style.display = el.id === targetId ? '' : 'none';
+      });
+      document.querySelectorAll('.win-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === tabName);
+      });
+    }
+  }
+
   dockBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       if (typeof playSound === 'function') playSound('click');
-      const targetTab = btn.dataset.dockTab;
-      if (typeof switchTab === 'function') switchTab(targetTab);
-      syncDockActive(targetTab);
-      const sm = getStartMenuEl();
-      if (sm) {
-        sm.classList.remove('open', 'show', 'active');
-        sm.style.display = 'none';
-      }
+      activateTabReliably(btn.dataset.dockTab);
     });
   });
 
-  if (typeof switchTab === 'function') {
-    const origSwitchTab = switchTab;
-    window.switchTab = function(tabName) {
-      origSwitchTab(tabName);
-      syncDockActive(tabName);
-    };
-  }
+  // Отслеживаем клики по пунктам меню «Пуск» (Сапёр, Калькулятор, Стикеры и др.)
+  document.querySelectorAll('[data-sm-tab]').forEach(item => {
+    item.addEventListener('click', () => {
+      const t = item.getAttribute('data-sm-tab');
+      if (t) {
+        setTimeout(() => activateTabReliably(t), 10);
+      }
+    });
+  });
 
   if (mobileStartBtn) {
     mobileStartBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       if (typeof playSound === 'function') playSound('click');
-
-      // Ищем оригинальную кнопку «Пуск» в десктопном таскбаре
-      const origStart = Array.from(document.querySelectorAll('.taskbar button, .taskbar div, [id*="start"]')).find(
-        el => el.id !== 'mobile-start-btn' && el.id !== 'start-menu' && /пуск/i.test(el.textContent || '')
-      );
-      if (origStart) {
-        origStart.click();
-        return;
-      }
-
       const sm = getStartMenuEl();
-      if (sm) {
-        const isHidden = getComputedStyle(sm).display === 'none';
-        sm.style.display = isHidden ? 'block' : 'none';
-        sm.classList.toggle('open', isHidden);
+      if (!sm) return;
+      const isCurrentlyVisible = getComputedStyle(sm).display !== 'none' && sm.offsetParent !== null;
+      if (isCurrentlyVisible) {
+        closeStartMenu();
+      } else {
+        sm.style.display = 'block';
+        sm.classList.add('open');
       }
     });
   }
+
+  // Закрытие меню «Пуск» при тапе вне его
+  document.addEventListener('click', (e) => {
+    const sm = getStartMenuEl();
+    if (!sm) return;
+    if (!sm.contains(e.target) && e.target !== mobileStartBtn && !mobileStartBtn.contains(e.target)) {
+      closeStartMenu();
+    }
+  });
 })();
 
 /* ЗАПУСК */
@@ -3447,7 +3527,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=17').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=18').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
@@ -3471,7 +3551,7 @@ if ('serviceWorker' in navigator) {
     <span>Привычки</span>
   </button>
   <button class="xp-dock-btn dock-start" id="mobile-start-btn" type="button">
-    <svg viewBox="0 0 16 16"><path d="M1.5 3.2L7.3 2.4V7.5H1.5V3.2Z" fill="#ff5722"/><path d="M8.2 2.3L14.5 1.4V7.5H8.2V2.3Z" fill="#8bc34a"/><path d="M1.5 8.4H7.3V13.5L1.5 12.7V8.4Z" fill="#03a9f4"/><path d="M8.2 8.4H14.5V14.5L8.2 13.6V8.4Z" fill="#ffc107"/></svg>
+    <span class="xp-logo-badge">XP</span>
     <span>Пуск</span>
   </button>
 </nav>

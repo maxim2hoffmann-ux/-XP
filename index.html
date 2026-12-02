@@ -606,32 +606,50 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
 }
 
 @media (max-width: 768px) {
-  body {
-    padding: 4px 4px calc(66px + env(safe-area-inset-bottom, 0px)) 4px !important;
-    align-items: flex-start !important;
+  *, *::before, *::after {
+    box-sizing: border-box;
   }
-  .xp-window, #main-window {
+  body {
+    padding: 4px 4px calc(70px + env(safe-area-inset-bottom, 0px)) 4px !important;
+    align-items: flex-start !important;
+    overflow-x: hidden !important;
+  }
+  .window, .xp-window, #main-window {
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
     border-radius: 10px 10px 8px 8px !important;
   }
-  .window-tabs {
-    display: none !important;
-  }
-  .taskbar {
+  /* Скрываем старую верхнюю полосу вкладок (она заменена нижним док-баром) и нижний taskbar */
+  .window-tabs, .tabs-bar, .win-tabs, .taskbar {
     display: none !important;
   }
   .window-body {
     padding: 8px !important;
   }
-  /* Предотвращаем авто-зум Safari на iPhone при фокусе в полях ввода */
-  input, select, textarea {
+  /* Выравниваем модальные окна и поля внутри них */
+  .modal-content, .xp-modal, .dialog-box, [id*="modal"] > div {
+    width: calc(100vw - 16px) !important;
+    max-width: 420px !important;
+    margin: 0 auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .modal-content input, .modal-content select, .modal-content textarea,
+  .xp-modal input, .xp-modal select, .xp-modal textarea {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  /* Предотвращаем авто-зум Safari на iPhone без поломки ширины инпутов */
+  input[type="text"], input[type="number"], input[type="time"], input[type="date"], select, textarea {
     font-size: 16px !important;
   }
   .msn-chat-log {
-    height: calc(100dvh - 335px) !important;
-    min-height: 185px;
+    height: calc(100dvh - 320px) !important;
+    min-height: 190px;
   }
   .xp-mobile-dock {
     display: flex;
@@ -639,57 +657,58 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 9999;
+    z-index: 99990;
     padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px)) 6px;
-    background: linear-gradient(180deg, rgba(36, 94, 219, 0.96) 0%, rgba(25, 65, 165, 0.98) 100%);
+    background: linear-gradient(180deg, rgba(36, 94, 219, 0.97) 0%, rgba(25, 65, 165, 0.99) 100%);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-top: 1px solid rgba(255, 255, 255, 0.35);
-    box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.3);
     justify-content: space-around;
     align-items: stretch;
     gap: 4px;
   }
   body.royale .xp-mobile-dock {
-    background: linear-gradient(180deg, rgba(44, 68, 118, 0.96) 0%, rgba(26, 42, 78, 0.98) 100%);
+    background: linear-gradient(180deg, rgba(44, 68, 118, 0.97) 0%, rgba(26, 42, 78, 0.99) 100%);
   }
   body.dark-mode .xp-mobile-dock {
-    background: linear-gradient(180deg, rgba(32, 34, 40, 0.96) 0%, rgba(18, 20, 24, 0.98) 100%);
+    background: linear-gradient(180deg, rgba(32, 34, 40, 0.97) 0%, rgba(18, 20, 24, 0.99) 100%);
     border-top-color: rgba(255, 255, 255, 0.14);
   }
   .xp-dock-btn {
     flex: 1;
     border: 1px solid transparent;
     background: transparent;
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, 0.88);
     border-radius: 8px;
     padding: 5px 2px 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     font-family: Tahoma, sans-serif;
     font-size: 10px;
     cursor: pointer;
     transition: all 0.15s ease;
     -webkit-tap-highlight-color: transparent;
   }
-  .xp-dock-btn .xp-ico {
+  .xp-dock-btn svg {
     width: 18px;
     height: 18px;
-    transform: scale(1.1);
+    display: block;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35));
   }
   .xp-dock-btn.active {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.4);
     color: #fff;
     font-weight: bold;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
   .xp-dock-btn.dock-start {
     background: linear-gradient(180deg, #49b849 0%, #2d8a2d 100%);
-    border-color: rgba(255, 255, 255, 0.4);
+    border-color: rgba(255, 255, 255, 0.45);
     color: #fff;
     font-weight: bold;
     max-width: 68px;
@@ -697,13 +716,19 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
   .xp-dock-btn.dock-start:active {
     transform: scale(0.95);
   }
-  /* Позиционируем меню Пуск прямо над нижним док-баром */
+  /* Меню Пуск поверх всех элементов прямо над док-баром */
   #start-menu, .start-menu {
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    position: fixed !important;
+    z-index: 99999 !important;
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
     left: auto !important;
     right: 8px !important;
     max-height: 75dvh;
     overflow-y: auto;
+  }
+  /* Поднимаем скрепку-помощника над нижней панелью */
+  #clippy, .clippy-box, [id*="clippy"] {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 </style>
@@ -3359,6 +3384,10 @@ if (urlRoom) {
   const dockBtns = dock.querySelectorAll('.xp-dock-btn[data-dock-tab]');
   const mobileStartBtn = document.getElementById('mobile-start-btn');
 
+  function getStartMenuEl() {
+    return document.getElementById('start-menu') || document.querySelector('.start-menu');
+  }
+
   function syncDockActive(tabName) {
     dockBtns.forEach(btn => {
       btn.classList.toggle('active', btn.dataset.dockTab === tabName);
@@ -3367,16 +3396,18 @@ if (urlRoom) {
 
   dockBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      playSound('click');
+      if (typeof playSound === 'function') playSound('click');
       const targetTab = btn.dataset.dockTab;
       if (typeof switchTab === 'function') switchTab(targetTab);
       syncDockActive(targetTab);
-      const sm = document.getElementById('start-menu') || document.querySelector('.start-menu');
-      if (sm) sm.style.display = 'none';
+      const sm = getStartMenuEl();
+      if (sm) {
+        sm.classList.remove('open', 'show', 'active');
+        sm.style.display = 'none';
+      }
     });
   });
 
-  // Синхронизируем активную кнопку дока, если вкладку переключили через меню «Пуск» или трей
   if (typeof switchTab === 'function') {
     const origSwitchTab = switchTab;
     window.switchTab = function(tabName) {
@@ -3387,14 +3418,24 @@ if (urlRoom) {
 
   if (mobileStartBtn) {
     mobileStartBtn.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      playSound('click');
-      const desktopStart = document.getElementById('start-btn') || document.querySelector('.start-button');
-      if (desktopStart) {
-        desktopStart.click();
-      } else {
-        const sm = document.getElementById('start-menu') || document.querySelector('.start-menu');
-        if (sm) sm.style.display = sm.style.display === 'block' ? 'none' : 'block';
+      if (typeof playSound === 'function') playSound('click');
+
+      // Ищем оригинальную кнопку «Пуск» в десктопном таскбаре
+      const origStart = Array.from(document.querySelectorAll('.taskbar button, .taskbar div, [id*="start"]')).find(
+        el => el.id !== 'mobile-start-btn' && el.id !== 'start-menu' && /пуск/i.test(el.textContent || '')
+      );
+      if (origStart) {
+        origStart.click();
+        return;
+      }
+
+      const sm = getStartMenuEl();
+      if (sm) {
+        const isHidden = getComputedStyle(sm).display === 'none';
+        sm.style.display = isHidden ? 'block' : 'none';
+        sm.classList.toggle('open', isHidden);
       }
     });
   }
@@ -3406,31 +3447,31 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=16').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=17').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
 
 <!-- МОБИЛЬНАЯ НИЖНЯЯ ПАНЕЛЬ (TELEGRAM + XP) -->
 <nav class="xp-mobile-dock" id="xp-mobile-dock" aria-label="Мобильная навигация">
-  <button class="xp-dock-btn active" data-dock-tab="calendar">
-    <i class="xp-ico" data-ico="cal"></i>
+  <button class="xp-dock-btn active" data-dock-tab="calendar" type="button">
+    <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="12" rx="1.5" fill="#fff" stroke="#1b4f9c" stroke-width="1.2"/><rect x="1.5" y="2.5" width="13" height="3.5" fill="#d93829"/><text x="8" y="13" font-size="7" font-weight="bold" text-anchor="middle" fill="#1b4f9c" font-family="Tahoma">17</text></svg>
     <span>Календарь</span>
   </button>
-  <button class="xp-dock-btn" data-dock-tab="finance">
-    <i class="xp-ico" data-ico="coin"></i>
+  <button class="xp-dock-btn" data-dock-tab="finance" type="button">
+    <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd54f" stroke="#b27a00" stroke-width="1.2"/><text x="8" y="11" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#7a5200" font-family="Tahoma">₽</text></svg>
     <span>Доходы</span>
   </button>
-  <button class="xp-dock-btn" data-dock-tab="chat">
-    <i class="xp-ico" data-ico="msn"></i>
+  <button class="xp-dock-btn" data-dock-tab="chat" type="button">
+    <svg viewBox="0 0 16 16"><circle cx="10.5" cy="4.2" r="2.3" fill="#81d4fa" stroke="#01579b" stroke-width="0.9"/><path d="M7 12c0-2.2 1.6-3.6 3.6-3.6S14 9.8 14 12v1.5H7V12z" fill="#29b6f6" stroke="#01579b" stroke-width="0.9"/><circle cx="5.5" cy="5.2" r="2.5" fill="#a5d6a7" stroke="#1b5e20" stroke-width="0.9"/><path d="M1.5 13.5c0-2.4 1.8-4 4-4s4 1.6 4 4v1.5h-8v-1.5z" fill="#43a047" stroke="#1b5e20" stroke-width="0.9"/></svg>
     <span>Chat XP</span>
   </button>
-  <button class="xp-dock-btn" data-dock-tab="habits">
-    <i class="xp-ico" data-ico="check"></i>
+  <button class="xp-dock-btn" data-dock-tab="habits" type="button">
+    <svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2" fill="#4caf50" stroke="#1b5e20" stroke-width="1.2"/><path d="M4.5 8.2l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Привычки</span>
   </button>
   <button class="xp-dock-btn dock-start" id="mobile-start-btn" type="button">
-    <span style="font-size:15px; line-height:1;">🪟</span>
+    <svg viewBox="0 0 16 16"><path d="M1.5 3.2L7.3 2.4V7.5H1.5V3.2Z" fill="#ff5722"/><path d="M8.2 2.3L14.5 1.4V7.5H8.2V2.3Z" fill="#8bc34a"/><path d="M1.5 8.4H7.3V13.5L1.5 12.7V8.4Z" fill="#03a9f4"/><path d="M8.2 8.4H14.5V14.5L8.2 13.6V8.4Z" fill="#ffc107"/></svg>
     <span>Пуск</span>
   </button>
 </nav>

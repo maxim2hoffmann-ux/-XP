@@ -1619,6 +1619,113 @@ body.modern-ui .chat-avatar {
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12) !important;
 }
 
+
+/* =====================================================================
+   ЧИСТАЯ ШАПКА БЕЗ ДВОЙНЫХ ПОДЛОЖЕК И ОБРЕЗАНИЯ ТЕКСТА (V30)
+   ===================================================================== */
+body.modern-ui .title-bar,
+body.modern-ui .window-header,
+body.modern-ui #main-window > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 8px 10px !important;
+  min-height: 44px !important;
+}
+
+/* Заголовок Calendar — без обрезания в "C..." */
+body.modern-ui .title-bar-text,
+body.modern-ui .window-title,
+body.modern-ui #main-window > div:first-child > div:first-child {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  max-width: none !important;
+  width: auto !important;
+  min-width: max-content !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  flex-shrink: 0 !important;
+}
+body.modern-ui .title-bar-text span,
+body.modern-ui .window-title span {
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* Таймер 25:00 — аккуратная светлая капсула вместо серого прямоугольника */
+body.modern-ui [id*="pomodoro"],
+body.modern-ui [class*="pomodoro"],
+body.modern-ui [onclick*="pomodoro"],
+body.modern-ui [onclick*="Pomodoro"] {
+  background: rgba(241, 245, 249, 0.9) !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 2px 8px 2px 3px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 30px !important;
+  box-shadow: none !important;
+}
+body.modern-ui.dark-mode [id*="pomodoro"],
+body.modern-ui.dark-mode [class*="pomodoro"],
+body.modern-ui.dark-mode [onclick*="pomodoro"],
+body.modern-ui.dark-mode [onclick*="Pomodoro"] {
+  background: rgba(30, 36, 48, 0.9) !important;
+  border-color: #2f3746 !important;
+}
+
+/* Убираем старую овальную подложку у кнопок в шапке, внутри которых лежит стеклянный значок */
+body.modern-ui .title-bar button:has(.modern-vec-icon),
+body.modern-ui .window-header button:has(.modern-vec-icon),
+body.modern-ui #main-window > div:first-child button:has(.modern-vec-icon) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Текстовые пилюли в шапке ("Ретро" и "Тема") делаем одной высоты 28px */
+body.modern-ui #ui-mode-toggle,
+body.modern-ui #main-window > div:first-child button:not(:has(.modern-vec-icon)) {
+  height: 28px !important;
+  padding: 0 9px !important;
+  border-radius: 9px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+}
+body.modern-ui.dark-mode #ui-mode-toggle,
+body.modern-ui.dark-mode #main-window > div:first-child button:not(:has(.modern-vec-icon)) {
+  background: #232834 !important;
+  border-color: #323949 !important;
+  color: #f8fafc !important;
+}
+
+/* Скрываем лишние кнопки сворачивания (_) и закрытия (x) в современном режиме */
+body.modern-ui .xp-win-ctrl-hidden {
+  display: none !important;
+}
+
 </style>
 <script>
 window.xpDockSwitch = function(tabKey, btnEl) {
@@ -4329,7 +4436,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=29').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=30').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
@@ -4360,7 +4467,31 @@ if ('serviceWorker' in navigator) {
 
 
 <script>
-window.applyUIMode = function(mode) {
+
+  function cleanModernHeaderControls(isModern) {
+    var header = document.querySelector('.title-bar, .window-header, #main-window > div:first-child');
+    if (!header) return;
+    var btns = Array.from(header.querySelectorAll('button'));
+    btns.forEach(function(b) {
+      var t = (b.textContent || '').trim();
+      var aria = (b.getAttribute('aria-label') || b.getAttribute('title') || '').toLowerCase();
+      if (t === '_' || t === '—' || t === '×' || t === 'x' || t === 'X' || aria.includes('свернуть') || aria.includes('закрыть')) {
+        b.classList.toggle('xp-win-ctrl-hidden', isModern);
+      }
+    });
+    // Кнопка звука в шапке (идёт сразу перед кнопкой ночного режима / луны)
+    if (isModern) {
+      var iconBtns = btns.filter(function(b) { return b.querySelector('.modern-vec-icon') && !b.classList.contains('xp-win-ctrl-hidden'); });
+      if (iconBtns.length >= 2) {
+        var soundIco = iconBtns[0].querySelector('.modern-vec-icon');
+        if (soundIco) soundIco.innerHTML = uniqueSVGs.sound;
+        var moonIco = iconBtns[1].querySelector('.modern-vec-icon');
+        if (moonIco) moonIco.innerHTML = uniqueSVGs.moon;
+      }
+    }
+  }
+
+  window.applyUIMode = function(mode) {
   var isModern = (mode === 'modern');
   document.body.classList.toggle('modern-ui', isModern);
   var btn = document.getElementById('ui-mode-toggle');
@@ -4605,6 +4736,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     replaceAllRetroIcons(isModern);
+    cleanModernHeaderControls(isModern);
     replaceChatAvatar(isModern);
     replaceAllXPMentions(isModern);
 

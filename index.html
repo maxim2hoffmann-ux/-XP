@@ -2529,6 +2529,26 @@ function broadcastProfileUpdate() {
   }
 }
 
+const PEER_ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' }
+];
+
+function createConfiguredPeer(customId, useBackupServer = false) {
+  const opts = {
+    debug: 0,
+    config: { iceServers: PEER_ICE_SERVERS }
+  };
+  if (useBackupServer) {
+    opts.host = 'peerjs.92k.de';
+    opts.port = 443;
+    opts.path = '/';
+    opts.secure = true;
+  }
+  return customId ? new Peer(customId, opts) : new Peer(opts);
+}
+
 function disconnectMsn() {
   if (msnPeer) {
     msnPeer.destroy();
@@ -2554,7 +2574,9 @@ msnHostBtn.onclick = () => {
   const peerId = 'calxp-room-' + code;
   msnConnStatus.textContent = 'Создание комнаты...';
 
-  msnPeer = new Peer(peerId);
+  let triedBackup = false;
+  function startHostPeer(useBackup) {
+    msnPeer = createConfiguredPeer(peerId, useBackup);
   msnPeer.on('open', () => {
     msnIsHost = true;
     msnRoomCode = code;
@@ -2607,9 +2629,21 @@ msnHostBtn.onclick = () => {
   });
 
   msnPeer.on('error', (err) => {
-    msnConnStatus.textContent = 'Ошибка P2P: ' + err.type;
+    if (!triedBackup && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
+      triedBackup = true;
+      msnConnStatus.textContent = 'Переключение на резервный сервер...';
+      try { msnPeer.destroy(); } catch {}
+      startHostPeer(true);
+      return;
+    }
+    const humanErr = err.type === 'unavailable-id' ? 'Код занят, попробуйте ещё раз'
+      : err.type === 'network' ? 'Нет связи с P2P-сервером (проверьте VPN/сеть)'
+      : err.type;
+    msnConnStatus.textContent = 'Ошибка: ' + humanErr;
     updateMsnUiConnected(false);
   });
+  }
+  startHostPeer(false);
 };
 
 function joinMsnRoom(rawCode) {
@@ -2622,7 +2656,9 @@ function joinMsnRoom(rawCode) {
   msnRoomInput.value = code;
   msnConnStatus.textContent = `Подключение к комнате ${code}...`;
 
-  msnPeer = new Peer();
+  let triedBackupJoin = false;
+  function startJoinPeer(useBackup) {
+    msnPeer = createConfiguredPeer(null, useBackup);
   msnPeer.on('open', () => {
     const conn = msnPeer.connect('calxp-room-' + code, { reliable: true });
     msnHostConn = conn;
@@ -2649,10 +2685,21 @@ function joinMsnRoom(rawCode) {
       disconnectMsn();
     });
   });
-  msnPeer.on('error', () => {
-    msnConnStatus.textContent = 'Комната не найдена или хост офлайн';
+  msnPeer.on('error', (err) => {
+    if (!triedBackupJoin && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
+      triedBackupJoin = true;
+      msnConnStatus.textContent = 'Переключение на резервный сервер...';
+      try { msnPeer.destroy(); } catch {}
+      startJoinPeer(true);
+      return;
+    }
+    msnConnStatus.textContent = err.type === 'peer-unavailable'
+      ? 'Комната не найдена или хост офлайн'
+      : 'Ошибка сети P2P (' + err.type + ')';
     updateMsnUiConnected(false);
   });
+  }
+  startJoinPeer(false);
 }
 
 msnJoinBtn.onclick = () => joinMsnRoom(msnRoomInput.value);
@@ -2726,7 +2773,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=10').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=12').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>

@@ -804,6 +804,63 @@ body.dark-mode .xp-progress-track { background: #1e1e1e; border-color: #555; }
   }
 }
 </style>
+<script>
+window.xpDockSwitch = function(tabKey, btnEl) {
+  // Подсвечиваем кнопку в док-баре
+  document.querySelectorAll('.xp-dock-btn[data-dock-tab]').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-dock-tab') === tabKey);
+  });
+  // Закрываем меню Пуск
+  var sm = document.getElementById('start-menu') || document.querySelector('.start-menu');
+  if (sm) {
+    sm.style.display = 'none';
+    sm.classList.remove('open', 'active', 'show');
+  }
+  // 1) Пробуем штатную функцию switchTab
+  if (typeof switchTab === 'function') {
+    try { switchTab(tabKey); } catch (e) {}
+  }
+  // 2) Кликаем по вкладке с data-tab
+  var tab = document.querySelector('[data-tab="' + tabKey + '"]');
+  if (tab) {
+    try { tab.click(); } catch (e) {}
+  }
+  // 3) Принудительно переключаем все .window-body по ID
+  var map = {
+    calendar: 'calendar-view',
+    finance: 'finance-view',
+    chat: 'chat-view',
+    habits: 'habits-view',
+    notes: 'notes-view',
+    calc: 'calc-view',
+    saper: 'minesweeper-view'
+  };
+  var targetId = map[tabKey] || (tabKey + '-view');
+  var target = document.getElementById(targetId);
+  if (target) {
+    document.querySelectorAll('.window-body').forEach(function(el) {
+      el.style.display = (el.id === targetId) ? 'flex' : 'none';
+    });
+  }
+};
+
+window.xpDockToggleStart = function(e) {
+  if (e) e.stopPropagation();
+  var sm = document.getElementById('start-menu') || document.querySelector('.start-menu');
+  if (!sm) {
+    alert('Меню Пуск не найдено в разметке');
+    return;
+  }
+  var isHidden = (sm.style.display === 'none' || getComputedStyle(sm).display === 'none');
+  if (isHidden) {
+    sm.style.setProperty('display', 'block', 'important');
+    sm.classList.add('open');
+  } else {
+    sm.style.setProperty('display', 'none', 'important');
+    sm.classList.remove('open');
+  }
+};
+</script>
 </head>
 <body>
 
@@ -3449,163 +3506,36 @@ if (urlRoom) {
   refreshFinancePro();
 })();
 
-/* 16. МОБИЛЬНЫЙ ДОК-БАР В СТИЛЕ TELEGRAM + XP */
-(function initMobileDock() {
-  const dock = document.getElementById('xp-mobile-dock');
-  if (!dock) return;
-
-  // Ищем реальное меню «Пуск» на странице
-  function findStartMenu() {
-    return document.getElementById('start-menu')
-      || document.querySelector('.start-menu')
-      || document.querySelector('[id*="start-menu"], [class*="start-menu"]');
-  }
-
-  // Ищем реальную кнопку «Пуск» из десктопного таскбара
-  function findDesktopStartBtn() {
-    return document.getElementById('start-btn')
-      || document.querySelector('.start-btn, .start-button')
-      || Array.from(document.querySelectorAll('.taskbar button, .taskbar div, button')).find(
-        el => el.id !== 'mobile-start-btn' && !dock.contains(el) && /^\s*пуск\s*$/i.test(el.textContent || '')
-      );
-  }
-
-  function closeStartMenu() {
-    const sm = findStartMenu();
-    if (sm) {
-      sm.style.display = 'none';
-      sm.classList.remove('open', 'active', 'show', 'visible');
-    }
-  }
-
-  function setDockActive(tabKey) {
-    dock.querySelectorAll('.xp-dock-btn[data-dock-tab]').forEach(b => {
-      b.classList.toggle('active', b.dataset.dockTab === tabKey);
-    });
-  }
-
-  function openSection(tabKey) {
-    closeStartMenu();
-    setDockActive(tabKey);
-
-    // 1. Ищем любую вкладку с data-tab или по тексту кнопки
-    const labelMap = {
-      calendar: ['календарь'],
-      finance: ['финансы', 'доходы'],
-      chat: ['чат', 'chat'],
-      habits: ['привычки'],
-      notes: ['стикеры', 'заметки'],
-      calc: ['калькулятор'],
-      saper: ['сапёр', 'сапер']
-    };
-
-    let realTab = document.querySelector(`[data-tab="${tabKey}"]`);
-    if (!realTab && labelMap[tabKey]) {
-      realTab = Array.from(document.querySelectorAll('.win-tab, .tab, [data-tab]')).find(el => {
-        const txt = (el.textContent || '').toLowerCase();
-        return labelMap[tabKey].some(word => txt.includes(word));
-      });
-    }
-
-    if (realTab) {
-      realTab.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-      return;
-    }
-
-    // 2. Fallback: если функция switchTab доступна глобально
-    if (typeof window.switchTab === 'function') {
-      window.switchTab(tabKey);
-      return;
-    }
-
-    // 3. Fallback: прямое переключение контейнеров .window-body
-    const viewIds = {
-      calendar: 'calendar-view',
-      finance: 'finance-view',
-      chat: 'chat-view',
-      habits: 'habits-view',
-      notes: 'notes-view',
-      calc: 'calc-view',
-      saper: 'minesweeper-view'
-    };
-    const targetId = viewIds[tabKey];
-    if (targetId && document.getElementById(targetId)) {
-      document.querySelectorAll('.window-body').forEach(v => {
-        v.style.display = (v.id === targetId) ? '' : 'none';
-      });
-    }
-  }
-
-  // Навешиваем чистые обработчики click на кнопки вкладок дока
-  dock.querySelectorAll('.xp-dock-btn[data-dock-tab]').forEach(btn => {
-    btn.onclick = function(e) {
-      e.stopPropagation();
-      if (typeof playSound === 'function') playSound('click');
-      openSection(btn.dataset.dockTab);
-    };
-  });
-
-  // Навешиваем обработчик на кнопку «Пуск» в доке
-  const mobileStart = document.getElementById('mobile-start-btn');
-  if (mobileStart) {
-    mobileStart.onclick = function(e) {
-      e.stopPropagation();
-      if (typeof playSound === 'function') playSound('click');
-
-      const desktopStart = findDesktopStartBtn();
-      if (desktopStart) {
-        desktopStart.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-        return;
-      }
-
-      const sm = findStartMenu();
-      if (sm) {
-        const hidden = getComputedStyle(sm).display === 'none';
-        sm.style.display = hidden ? 'block' : 'none';
-        sm.classList.toggle('open', hidden);
-      }
-    };
-  }
-
-  // Синхронизируем подсветку дока при выборе пункта из меню «Пуск»
-  document.querySelectorAll('[data-sm-tab]').forEach(item => {
-    item.addEventListener('click', () => {
-      const t = item.getAttribute('data-sm-tab');
-      if (t) setDockActive(t);
-    });
-  });
-})();
-
 /* ЗАПУСК */
 renderHabits();
 renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=21').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=22').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
 
 <!-- МОБИЛЬНАЯ НИЖНЯЯ ПАНЕЛЬ (TELEGRAM + XP) -->
 <nav class="xp-mobile-dock" id="xp-mobile-dock" aria-label="Мобильная навигация">
-  <button class="xp-dock-btn active" data-dock-tab="calendar" type="button">
+  <button class="xp-dock-btn active" data-dock-tab="calendar" type="button" onclick="window.xpDockSwitch('calendar', this)">
     <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="12" rx="1.5" fill="#fff" stroke="#1b4f9c" stroke-width="1.2"/><rect x="1.5" y="2.5" width="13" height="3.5" fill="#d93829"/><text x="8" y="13" font-size="7" font-weight="bold" text-anchor="middle" fill="#1b4f9c" font-family="Tahoma">17</text></svg>
     <span>Календарь</span>
   </button>
-  <button class="xp-dock-btn" data-dock-tab="finance" type="button">
+  <button class="xp-dock-btn" data-dock-tab="finance" type="button" onclick="window.xpDockSwitch('finance', this)">
     <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#ffd54f" stroke="#b27a00" stroke-width="1.2"/><text x="8" y="11" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#7a5200" font-family="Tahoma">₽</text></svg>
     <span>Доходы</span>
   </button>
-  <button class="xp-dock-btn" data-dock-tab="chat" type="button">
+  <button class="xp-dock-btn" data-dock-tab="chat" type="button" onclick="window.xpDockSwitch('chat', this)">
     <svg viewBox="0 0 16 16"><circle cx="10.5" cy="4.2" r="2.3" fill="#81d4fa" stroke="#01579b" stroke-width="0.9"/><path d="M7 12c0-2.2 1.6-3.6 3.6-3.6S14 9.8 14 12v1.5H7V12z" fill="#29b6f6" stroke="#01579b" stroke-width="0.9"/><circle cx="5.5" cy="5.2" r="2.5" fill="#a5d6a7" stroke="#1b5e20" stroke-width="0.9"/><path d="M1.5 13.5c0-2.4 1.8-4 4-4s4 1.6 4 4v1.5h-8v-1.5z" fill="#43a047" stroke="#1b5e20" stroke-width="0.9"/></svg>
     <span>Chat XP</span>
   </button>
-  <button class="xp-dock-btn" data-dock-tab="habits" type="button">
+  <button class="xp-dock-btn" data-dock-tab="habits" type="button" onclick="window.xpDockSwitch('habits', this)">
     <svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2" fill="#4caf50" stroke="#1b5e20" stroke-width="1.2"/><path d="M4.5 8.2l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Привычки</span>
   </button>
-  <button class="xp-dock-btn dock-start" id="mobile-start-btn" type="button">
+  <button class="xp-dock-btn dock-start" id="mobile-start-btn" type="button" onclick="window.xpDockToggleStart(event)">
     <span class="xp-logo-badge">XP</span>
     <span>Пуск</span>
   </button>

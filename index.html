@@ -1188,7 +1188,7 @@ window.xpDockToggleStart = function(e) {
     <div class="window-buttons">
       <button class="win-btn" id="sound-toggle-btn" style="width:auto; padding:0 5px; font-size:10px;" title="Звуки"><i class="xp-ico" data-ico="sound_on"></i></button>
       <button class="win-btn" id="dark-mode-btn" style="width:auto; padding:0 5px; font-size:10px; background:#333; color:white;" title="Ночной режим"><i class="xp-ico" data-ico="moon"></i></button>
-      <button class="win-btn theme-toggle" id="theme-btn">Luna ▼</button>
+      <button id="ui-mode-toggle" type="button" onclick="window.toggleModernUI()" style="padding:2px 6px;font-size:11px;font-weight:bold;border-radius:4px;cursor:pointer;margin-right:3px;background:#fff;color:#0f172a;border:1px solid rgba(0,0,0,0.25);">✨ Modern</button><button class="win-btn theme-toggle" id="theme-btn">Luna ▼</button>
       <button class="win-btn" id="min-btn" title="Свернуть">_</button>
       <button class="win-btn close" id="main-close-btn" title="Закрыть">×</button>
     </div>
@@ -1455,6 +1455,7 @@ window.xpDockToggleStart = function(e) {
 
 <!-- Классическое меню Пуск -->
 <div class="start-menu" id="start-menu">
+<div class="start-item" id="sm-ui-mode-btn" onclick="window.toggleModernUI()" style="cursor:pointer;font-weight:bold;border-bottom:1px solid rgba(0,0,0,0.1);padding:8px 10px;">✨ Современный дизайн / XP</div>
   <div class="start-header">
     <div class="start-user-icon"><i class="xp-ico lg" data-ico="cal"></i></div>
     <span>Calendar XP</span>
@@ -3820,7 +3821,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=24').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=25').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
@@ -3855,13 +3856,11 @@ window.applyUIMode = function(mode) {
   var isModern = (mode === 'modern');
   document.body.classList.toggle('modern-ui', isModern);
   var btn = document.getElementById('ui-mode-toggle');
-  if (btn) {
-    btn.textContent = isModern ? '🪟 XP' : '✨ Modern';
-  }
+  if (btn) btn.textContent = isModern ? '🪟 XP' : '✨ Modern';
+  var smBtn = document.getElementById('sm-ui-mode-btn');
+  if (smBtn) smBtn.textContent = isModern ? '🪟 Вернуть стиль Windows XP' : '✨ Включить современный дизайн';
   var badge = document.querySelector('.xp-logo-badge');
-  if (badge) {
-    badge.textContent = isModern ? 'Меню' : 'XP';
-  }
+  if (badge) badge.textContent = isModern ? 'Меню' : 'XP';
 };
 
 window.toggleModernUI = function() {

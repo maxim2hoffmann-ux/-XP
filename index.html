@@ -1726,6 +1726,99 @@ body.modern-ui .xp-win-ctrl-hidden {
   display: none !important;
 }
 
+
+/* =====================================================================
+   КОМПАКТНАЯ ИДЕАЛЬНАЯ ШАПКА ДЛЯ IPHONE В MODERN UI (V31)
+   ===================================================================== */
+body.modern-ui .title-bar,
+body.modern-ui .window-header,
+body.modern-ui #main-window > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  padding: 8px 12px !important;
+  min-height: 44px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+/* Левый блок с логотипом и названием Calendar — без обрезания левого края */
+body.modern-ui .title-bar-text,
+body.modern-ui .window-title,
+body.modern-ui #main-window > div:first-child > div:first-child {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding-left: 2px !important;
+  margin-left: 0 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  flex-shrink: 0 !important;
+}
+
+/* Компактные значки в шапке (24x24), чтобы всё умещалось в одну строку на iPhone */
+body.modern-ui .title-bar .modern-vec-icon,
+body.modern-ui .window-header .modern-vec-icon,
+body.modern-ui #main-window > div:first-child .modern-vec-icon {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 7px !important;
+}
+
+/* Убираем серый прямоугольник у таймера 25:00 */
+body.modern-ui .xp-timer-clean,
+body.modern-ui .xp-timer-clean * {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+body.modern-ui .xp-timer-clean {
+  background: rgba(241, 245, 249, 0.95) !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 9px !important;
+  padding: 2px 7px 2px 2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  height: 28px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  flex-shrink: 0 !important;
+}
+body.modern-ui.dark-mode .xp-timer-clean {
+  background: rgba(30, 36, 48, 0.95) !important;
+  border-color: #2f3746 !important;
+  color: #f8fafc !important;
+}
+
+/* Кнопки-иконки в шапке (звук, луна) */
+body.modern-ui .title-bar button:has(.modern-vec-icon),
+body.modern-ui .window-header button:has(.modern-vec-icon),
+body.modern-ui #main-window > div:first-child button:has(.modern-vec-icon) {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+/* Компактные текстовые кнопки ("Ретро" и "Тема ▼") */
+body.modern-ui #ui-mode-toggle,
+body.modern-ui #main-window > div:first-child button:not(:has(.modern-vec-icon)) {
+  height: 26px !important;
+  padding: 0 6px !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  flex-shrink: 0 !important;
+}
+
 </style>
 <script>
 window.xpDockSwitch = function(tabKey, btnEl) {
@@ -4436,7 +4529,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=30').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=31').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
@@ -4471,6 +4564,20 @@ if ('serviceWorker' in navigator) {
   function cleanModernHeaderControls(isModern) {
     var header = document.querySelector('.title-bar, .window-header, #main-window > div:first-child');
     if (!header) return;
+
+    // 1. Находим блок таймера (содержит цифры времени, например 25:00) и очищаем от серой подложки
+    header.querySelectorAll('div, span, button').forEach(function(el) {
+      if (el.children.length <= 2 && /^\d{1,2}:\d{2}$/.test((el.textContent || '').trim())) {
+        var box = el.closest('button, [onclick], div');
+        if (box && box !== header && !box.classList.contains('title-bar-controls')) {
+          box.classList.toggle('xp-timer-clean', isModern);
+        } else {
+          el.classList.toggle('xp-timer-clean', isModern);
+        }
+      }
+    });
+
+    // 2. Скрываем кнопки сворачивания (_) и закрытия (x)
     var btns = Array.from(header.querySelectorAll('button'));
     btns.forEach(function(b) {
       var t = (b.textContent || '').trim();
@@ -4479,9 +4586,12 @@ if ('serviceWorker' in navigator) {
         b.classList.toggle('xp-win-ctrl-hidden', isModern);
       }
     });
-    // Кнопка звука в шапке (идёт сразу перед кнопкой ночного режима / луны)
+
+    // 3. Назначаем уникальные иконки кнопкам звука и ночного режима в шапке
     if (isModern) {
-      var iconBtns = btns.filter(function(b) { return b.querySelector('.modern-vec-icon') && !b.classList.contains('xp-win-ctrl-hidden'); });
+      var iconBtns = btns.filter(function(b) {
+        return b.querySelector('.modern-vec-icon') && !b.classList.contains('xp-win-ctrl-hidden') && !b.classList.contains('xp-timer-clean');
+      });
       if (iconBtns.length >= 2) {
         var soundIco = iconBtns[0].querySelector('.modern-vec-icon');
         if (soundIco) soundIco.innerHTML = uniqueSVGs.sound;
@@ -4511,6 +4621,7 @@ window.toggleModernUI = function() {
 document.addEventListener('DOMContentLoaded', function() {
   var savedMode = localStorage.getItem('calendar_ui_mode') || 'xp';
   window.applyUIMode(savedMode);
+    setTimeout(function() { window.applyUIMode(localStorage.getItem('calendar_ui_mode') || 'xp'); }, 150);
 });
 </script>
 
@@ -4743,9 +4854,9 @@ document.addEventListener('DOMContentLoaded', function() {
     var btn = document.getElementById('ui-mode-toggle');
     if (btn) {
       if (isModern) {
-        btn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Ретро';
+        btn.innerHTML = 'Ретро';
       } else {
-        btn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v6M5 8h6"/></svg>Modern';
+        btn.innerHTML = 'Modern';
       }
     }
 

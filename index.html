@@ -540,6 +540,27 @@ body.dark-mode .msn-msg-sys { color: #66b2ff; }
   flex: 1; padding: 6px 8px; border: 1px solid #7f9db9; border-radius: 3px;
   background: var(--day-bg); color: var(--text-color); font-size: 12px;
 }
+
+.msn-img-attach {
+  max-width: 190px; max-height: 160px; border-radius: 4px; margin-top: 4px;
+  border: 1px solid #7f9db9; display: block; cursor: pointer;
+}
+.msn-audio-attach {
+  margin-top: 4px; height: 28px; max-width: 210px; display: block;
+}
+.msn-ttt-box {
+  margin-top: 4px; padding: 6px; background: #eef6ff; border: 1px solid #7f9db9;
+  border-radius: 4px; display: inline-block; color: #000;
+}
+.msn-ttt-grid {
+  display: grid; grid-template-columns: repeat(3, 34px); gap: 3px; margin-top: 4px;
+}
+.msn-ttt-cell {
+  width: 34px; height: 34px; background: #fff; border: 1px solid #7f9db9;
+  font-weight: bold; font-size: 16px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; border-radius: 2px; color: #003399;
+}
+.msn-ttt-cell:hover { background: #dcebff; }
 </style>
 </head>
 <body>
@@ -742,9 +763,13 @@ body.dark-mode .msn-msg-sys { color: #66b2ff; }
     </div>
 
     <div class="msn-toolbar">
-      <button class="xp-button" id="msn-nudge-btn" style="font-size:11px; padding:3px 7px;" title="Потрясти окно собеседника">⚡ Потрясти окно</button>
-      <button class="xp-button" id="msn-share-day-btn" style="font-size:11px; padding:3px 7px;" title="Отправить выбранный день и смену в чат">📅 Отправить день</button>
-      <button class="xp-button" id="msn-clear-chat-btn" style="font-size:11px; padding:3px 7px; margin-left:auto;">Очистить</button>
+      <button class="xp-button" id="msn-nudge-btn" style="font-size:11px; padding:3px 6px;" title="Потрясти окно собеседника">⚡ Nudge</button>
+      <button class="xp-button" id="msn-share-day-btn" style="font-size:11px; padding:3px 6px;" title="Отправить выбранный день">📅 День</button>
+      <button class="xp-button" id="msn-img-btn" style="font-size:11px; padding:3px 6px;" title="Отправить картинку">🖼️ Фото</button>
+      <input type="file" id="msn-img-file" accept="image/*" style="display:none;">
+      <button class="xp-button" id="msn-voice-btn" style="font-size:11px; padding:3px 6px;" title="Записать голосовое сообщение">🎤 Голос</button>
+      <button class="xp-button" id="msn-ttt-btn" style="font-size:11px; padding:3px 6px;" title="Запустить Крестики-нолики в чате">❌⭕ Игра</button>
+      <button class="xp-button" id="msn-clear-chat-btn" style="font-size:11px; padding:3px 6px; margin-left:auto;">Очистить</button>
     </div>
 
     <div class="msn-input-row">
@@ -2384,7 +2409,7 @@ function startTimer() {
 }
 msFace.onclick = () => { playSound('click'); initSaper(); };
 
-/* 14. WINDOWS MESSENGER XP (P2P ЧАТ БЕЗ СЕРВЕРА: ХОСТ / КЛИЕНТ) */
+/* 14. CHAT XP (P2P ЧАТ: АВТО-ХОСТ, ИСТОРИЯ, ФОТО, ГОЛОС, КРЕСТИКИ-НОЛИКИ) */
 const MSN_AVATARS = ['🐱', '🐶', '🦆', '⚽', '♟️', '🚀', '🎸', '🦊'];
 let msnAvatarIdx = parseInt(localStorage.getItem('xp-msn-avatar') || '0', 10) % MSN_AVATARS.length;
 const msnAvatarEl = document.getElementById('msn-my-avatar');
@@ -2428,8 +2453,30 @@ let msnPeer = null;
 let msnIsHost = false;
 let msnRoomCode = '';
 let msnHostConn = null;
-let msnClientConns = new Map(); // peerId -> { conn, profile }
+let msnClientConns = new Map();
 let msnRoomPeers = [];
+let msnManualLeave = false;
+const msnGames = new Map();
+
+const PEER_ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' }
+];
+
+function createConfiguredPeer(customId, useBackupServer = false) {
+  const opts = {
+    debug: 0,
+    config: { iceServers: PEER_ICE_SERVERS }
+  };
+  if (useBackupServer) {
+    opts.host = 'peerjs.92k.de';
+    opts.port = 443;
+    opts.path = '/';
+    opts.secure = true;
+  }
+  return customId ? new Peer(customId, opts) : new Peer(opts);
+}
 
 function getMyMsnProfile() {
   return {
@@ -2441,6 +2488,29 @@ function getMyMsnProfile() {
   };
 }
 
+function saveRoomHistory(code, msg) {
+  if (!code) return;
+  try {
+    const key = 'xp-chat-hist-' + code;
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    arr.push(msg);
+    if (arr.length > 40) arr.splice(0, arr.length - 40);
+    localStorage.setItem(key, JSON.stringify(arr));
+  } catch {}
+}
+
+function loadRoomHistory(code) {
+  if (!code) return;
+  try {
+    const arr = JSON.parse(localStorage.getItem('xp-chat-hist-' + code) || '[]');
+    if (arr.length) {
+      msnChatLog.innerHTML = '';
+      arr.forEach(m => appendMsnMessage(m, false));
+      appendMsnSystem('— Загружена локальная история комнаты —');
+    }
+  } catch {}
+}
+
 function appendMsnSystem(text) {
   const div = document.createElement('div');
   div.className = 'msn-msg-sys';
@@ -2449,7 +2519,49 @@ function appendMsnSystem(text) {
   msnChatLog.scrollTop = msnChatLog.scrollHeight;
 }
 
-function appendMsnMessage(msg) {
+function renderTttBoard(gameId, container) {
+  const state = msnGames.get(gameId);
+  if (!state) return;
+  container.innerHTML = '';
+  const statusEl = document.createElement('div');
+  statusEl.style.fontSize = '11px';
+  statusEl.style.fontWeight = 'bold';
+  statusEl.textContent = state.winner
+    ? (state.winner === 'draw' ? 'Ничья!' : `Победил: ${state.winner}!`)
+    : `Ход: ${state.turn} (${state.starter})`;
+  container.appendChild(statusEl);
+
+  const grid = document.createElement('div');
+  grid.className = 'msn-ttt-grid';
+  state.board.forEach((val, idx) => {
+    const cell = document.createElement('button');
+    cell.className = 'msn-ttt-cell';
+    cell.textContent = val || '';
+    cell.onclick = () => {
+      if (state.winner || state.board[idx]) return;
+      state.board[idx] = state.turn;
+      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      for (const [a,b,c] of wins) {
+        if (state.board[a] && state.board[a] === state.board[b] && state.board[a] === state.board[c]) {
+          state.winner = state.board[a];
+        }
+      }
+      if (!state.winner && state.board.every(Boolean)) state.winner = 'draw';
+      state.turn = state.turn === 'X' ? 'O' : 'X';
+      renderTttBoard(gameId, container);
+      const pkt = { type: 'ttt_move', gameId, state };
+      if (msnIsHost) hostBroadcast(pkt);
+      else if (msnHostConn && msnHostConn.open) msnHostConn.send(pkt);
+    };
+    grid.appendChild(cell);
+  });
+  container.appendChild(grid);
+}
+
+function appendMsnMessage(msg, shouldSave = true) {
+  if (shouldSave && msnRoomCode && !msg.image && !msg.audio && !msg.gameId) {
+    saveRoomHistory(msnRoomCode, msg);
+  }
   const div = document.createElement('div');
   div.className = 'msn-msg';
   const timeStr = msg.time || new Date().toTimeString().slice(0, 5);
@@ -2458,9 +2570,11 @@ function appendMsnMessage(msg) {
   hdr.textContent = `${msg.avatar || '👤'} ${msg.nick} (${timeStr}):`;
   div.appendChild(hdr);
 
-  const bodyDiv = document.createElement('div');
-  bodyDiv.textContent = msg.text;
-  div.appendChild(bodyDiv);
+  if (msg.text) {
+    const bodyDiv = document.createElement('div');
+    bodyDiv.textContent = msg.text;
+    div.appendChild(bodyDiv);
+  }
 
   if (msg.card) {
     const card = document.createElement('div');
@@ -2468,6 +2582,35 @@ function appendMsnMessage(msg) {
     card.textContent = msg.card;
     div.appendChild(card);
   }
+
+  if (msg.image) {
+    const img = document.createElement('img');
+    img.className = 'msn-img-attach';
+    img.src = msg.image;
+    img.title = 'Нажмите, чтобы открыть полностью';
+    img.onclick = () => window.open(msg.image, '_blank');
+    div.appendChild(img);
+  }
+
+  if (msg.audio) {
+    const aud = document.createElement('audio');
+    aud.className = 'msn-audio-attach';
+    aud.controls = true;
+    aud.src = msg.audio;
+    div.appendChild(aud);
+  }
+
+  if (msg.gameId) {
+    const box = document.createElement('div');
+    box.className = 'msn-ttt-box';
+    box.id = 'ttt-' + msg.gameId;
+    if (!msnGames.has(msg.gameId)) {
+      msnGames.set(msg.gameId, { board: Array(9).fill(''), turn: 'X', winner: null, starter: msg.nick });
+    }
+    renderTttBoard(msg.gameId, box);
+    div.appendChild(box);
+  }
+
   msnChatLog.appendChild(div);
   msnChatLog.scrollTop = msnChatLog.scrollHeight;
 }
@@ -2481,6 +2624,7 @@ function triggerNudgeEffect(fromNick) {
 }
 
 function renderMsnUsers(list) {
+  msnRoomPeers = list;
   msnUsersStrip.innerHTML = '';
   list.forEach(u => {
     const pill = document.createElement('span');
@@ -2514,7 +2658,6 @@ function hostSyncUserList() {
   msnClientConns.forEach(entry => {
     if (entry.profile) list.push(entry.profile);
   });
-  msnRoomPeers = list;
   renderMsnUsers(list);
   hostBroadcast({ type: 'users', list });
 }
@@ -2529,181 +2672,193 @@ function broadcastProfileUpdate() {
   }
 }
 
-const PEER_ICE_SERVERS = [
-  { urls: 'stun:stun.l.google.com:19302' },
-  { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: 'stun:stun.cloudflare.com:3478' }
-];
-
-function createConfiguredPeer(customId, useBackupServer = false) {
-  const opts = {
-    debug: 0,
-    config: { iceServers: PEER_ICE_SERVERS }
-  };
-  if (useBackupServer) {
-    opts.host = 'peerjs.92k.de';
-    opts.port = 443;
-    opts.path = '/';
-    opts.secure = true;
-  }
-  return customId ? new Peer(customId, opts) : new Peer(opts);
-}
-
-function disconnectMsn() {
+function disconnectMsn(manual = true) {
+  msnManualLeave = manual;
   if (msnPeer) {
-    msnPeer.destroy();
+    try { msnPeer.destroy(); } catch {}
     msnPeer = null;
   }
   msnHostConn = null;
   msnClientConns.clear();
   msnIsHost = false;
-  msnRoomCode = '';
+  if (manual) msnRoomCode = '';
   msnUsersStrip.innerHTML = '';
   msnConnStatus.textContent = 'Отключено';
   updateMsnUiConnected(false);
 }
 
-msnHostBtn.onclick = () => {
+function startHostWithCode(code, isMigration = false) {
   if (typeof Peer === 'undefined') {
     alert('Библиотека P2P ещё загружается, проверьте интернет.');
     return;
   }
-  playSound('click');
-  disconnectMsn();
-  const code = String(Math.floor(1000 + Math.random() * 9000));
+  disconnectMsn(false);
+  msnManualLeave = false;
   const peerId = 'calxp-room-' + code;
-  msnConnStatus.textContent = 'Создание комнаты...';
+  msnConnStatus.textContent = isMigration ? 'Перехват сервера комнаты...' : 'Создание комнаты...';
 
   let triedBackup = false;
   function startHostPeer(useBackup) {
     msnPeer = createConfiguredPeer(peerId, useBackup);
-  msnPeer.on('open', () => {
-    msnIsHost = true;
-    msnRoomCode = code;
-    msnRoomInput.value = code;
-    msnConnStatus.textContent = `Вы сервер комнаты • Код: ${code}`;
-    updateMsnUiConnected(true);
-    hostSyncUserList();
-    appendMsnSystem(`Комната ${code} создана! Отправьте код или ссылку другу.`);
-  });
-
-  msnPeer.on('connection', (conn) => {
-    conn.on('open', () => {
-      msnClientConns.set(conn.peer, { conn, profile: { id: conn.peer, nick: 'Участник', avatar: '👤', status: 'online', isHost: false } });
+    msnPeer.on('open', () => {
+      msnIsHost = true;
+      msnRoomCode = code;
+      msnRoomInput.value = code;
+      msnConnStatus.textContent = `Вы сервер комнаты • Код: ${code}`;
+      updateMsnUiConnected(true);
+      if (!isMigration) loadRoomHistory(code);
       hostSyncUserList();
+      appendMsnSystem(isMigration
+        ? `Вы стали новым сервером комнаты ${code}!`
+        : `Комната ${code} создана! Отправьте код или ссылку другу.`);
     });
-    conn.on('data', (data) => {
-      if (!data || typeof data !== 'object') return;
-      if (data.type === 'profile') {
-        const entry = msnClientConns.get(conn.peer);
-        if (entry) {
-          const isFirst = !entry.named;
-          entry.profile = { ...data.profile, id: conn.peer, isHost: false };
-          entry.named = true;
-          hostSyncUserList();
-          if (isFirst) {
-            playSound('notify');
-            const joinNote = `${entry.profile.avatar} ${entry.profile.nick} вошёл(ла) в чат`;
-            appendMsnSystem(joinNote);
-            hostBroadcast({ type: 'sys', text: joinNote });
+
+    msnPeer.on('connection', (conn) => {
+      conn.on('open', () => {
+        msnClientConns.set(conn.peer, { conn, profile: { id: conn.peer, nick: 'Участник', avatar: '👤', status: 'online', isHost: false } });
+        hostSyncUserList();
+      });
+      conn.on('data', (data) => {
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'profile') {
+          const entry = msnClientConns.get(conn.peer);
+          if (entry) {
+            const isFirst = !entry.named;
+            entry.profile = { ...data.profile, id: conn.peer, isHost: false };
+            entry.named = true;
+            hostSyncUserList();
+            if (isFirst) {
+              playSound('notify');
+              const joinNote = `${entry.profile.avatar} ${entry.profile.nick} вошёл(ла) в чат`;
+              appendMsnSystem(joinNote);
+              hostBroadcast({ type: 'sys', text: joinNote });
+            }
           }
+        } else if (data.type === 'chat') {
+          playSound('notify');
+          appendMsnMessage(data.msg);
+          hostBroadcast(data, conn.peer);
+        } else if (data.type === 'nudge') {
+          triggerNudgeEffect(data.nick);
+          hostBroadcast(data, conn.peer);
+        } else if (data.type === 'ttt_move') {
+          msnGames.set(data.gameId, data.state);
+          const box = document.getElementById('ttt-' + data.gameId);
+          if (box) renderTttBoard(data.gameId, box);
+          hostBroadcast(data, conn.peer);
         }
-      } else if (data.type === 'chat') {
-        playSound('notify');
-        appendMsnMessage(data.msg);
-        hostBroadcast(data, conn.peer);
-      } else if (data.type === 'nudge') {
-        triggerNudgeEffect(data.nick);
-        hostBroadcast(data, conn.peer);
-      }
+      });
+      conn.on('close', () => {
+        const entry = msnClientConns.get(conn.peer);
+        const leftName = entry && entry.profile ? entry.profile.nick : 'Участник';
+        msnClientConns.delete(conn.peer);
+        hostSyncUserList();
+        const leftNote = `${leftName} покинул(а) чат`;
+        appendMsnSystem(leftNote);
+        hostBroadcast({ type: 'sys', text: leftNote });
+      });
     });
-    conn.on('close', () => {
-      const entry = msnClientConns.get(conn.peer);
-      const leftName = entry && entry.profile ? entry.profile.nick : 'Участник';
-      msnClientConns.delete(conn.peer);
-      hostSyncUserList();
-      const leftNote = `${leftName} покинул(а) чат`;
-      appendMsnSystem(leftNote);
-      hostBroadcast({ type: 'sys', text: leftNote });
-    });
-  });
 
-  msnPeer.on('error', (err) => {
-    if (!triedBackup && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
-      triedBackup = true;
-      msnConnStatus.textContent = 'Переключение на резервный сервер...';
-      try { msnPeer.destroy(); } catch {}
-      startHostPeer(true);
-      return;
-    }
-    const humanErr = err.type === 'unavailable-id' ? 'Код занят, попробуйте ещё раз'
-      : err.type === 'network' ? 'Нет связи с P2P-сервером (проверьте VPN/сеть)'
-      : err.type;
-    msnConnStatus.textContent = 'Ошибка: ' + humanErr;
-    updateMsnUiConnected(false);
-  });
+    msnPeer.on('error', (err) => {
+      if (!triedBackup && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
+        triedBackup = true;
+        msnConnStatus.textContent = 'Переключение на резервный сервер...';
+        try { msnPeer.destroy(); } catch {}
+        startHostPeer(true);
+        return;
+      }
+      if (isMigration && err.type === 'unavailable-id') {
+        setTimeout(() => joinMsnRoom(code, true), 900);
+        return;
+      }
+      const humanErr = err.type === 'unavailable-id' ? 'Код занят, попробуйте ещё раз'
+        : err.type === 'network' ? 'Нет связи с P2P-сервером (проверьте VPN/сеть)'
+        : err.type;
+      msnConnStatus.textContent = 'Ошибка: ' + humanErr;
+      updateMsnUiConnected(false);
+    });
   }
   startHostPeer(false);
+}
+
+msnHostBtn.onclick = () => {
+  playSound('click');
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  startHostWithCode(code, false);
 };
 
-function joinMsnRoom(rawCode) {
+function joinMsnRoom(rawCode, isReconnect = false) {
   const code = String(rawCode || '').replace(/[^0-9a-zA-Z]/g, '').trim();
   if (!code) { alert('Введите 4-значный код комнаты!'); return; }
   if (typeof Peer === 'undefined') { alert('Библиотека P2P не загружена.'); return; }
-  playSound('click');
-  disconnectMsn();
+  if (!isReconnect) playSound('click');
+  disconnectMsn(false);
+  msnManualLeave = false;
   msnRoomCode = code;
   msnRoomInput.value = code;
-  msnConnStatus.textContent = `Подключение к комнате ${code}...`;
+  msnConnStatus.textContent = isReconnect ? `Переподключение к комнате ${code}...` : `Подключение к комнате ${code}...`;
 
   let triedBackupJoin = false;
   function startJoinPeer(useBackup) {
     msnPeer = createConfiguredPeer(null, useBackup);
-  msnPeer.on('open', () => {
-    const conn = msnPeer.connect('calxp-room-' + code, { reliable: true });
-    msnHostConn = conn;
-    conn.on('open', () => {
-      msnConnStatus.textContent = `Подключено к комнате ${code}`;
-      updateMsnUiConnected(true);
-      conn.send({ type: 'profile', profile: getMyMsnProfile() });
+    msnPeer.on('open', () => {
+      const conn = msnPeer.connect('calxp-room-' + code, { reliable: true });
+      msnHostConn = conn;
+      conn.on('open', () => {
+        msnConnStatus.textContent = `Подключено к комнате ${code}`;
+        updateMsnUiConnected(true);
+        if (!isReconnect) loadRoomHistory(code);
+        conn.send({ type: 'profile', profile: getMyMsnProfile() });
+      });
+      conn.on('data', (data) => {
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'users') {
+          renderMsnUsers(data.list);
+        } else if (data.type === 'sys') {
+          appendMsnSystem(data.text);
+        } else if (data.type === 'chat') {
+          playSound('notify');
+          appendMsnMessage(data.msg);
+        } else if (data.type === 'nudge') {
+          triggerNudgeEffect(data.nick);
+        } else if (data.type === 'ttt_move') {
+          msnGames.set(data.gameId, data.state);
+          const box = document.getElementById('ttt-' + data.gameId);
+          if (box) renderTttBoard(data.gameId, box);
+        }
+      });
+      conn.on('close', () => {
+        if (msnManualLeave) return;
+        const savedCode = msnRoomCode;
+        const clients = msnRoomPeers.filter(p => !p.isHost);
+        const amFirstClient = clients.length > 0 && clients[0].id === (msnPeer && msnPeer.id);
+        appendMsnSystem('Хост вышел. Пересборка комнаты...');
+        if (amFirstClient) {
+          setTimeout(() => startHostWithCode(savedCode, true), 600);
+        } else {
+          setTimeout(() => joinMsnRoom(savedCode, true), 1600);
+        }
+      });
     });
-    conn.on('data', (data) => {
-      if (!data || typeof data !== 'object') return;
-      if (data.type === 'users') {
-        renderMsnUsers(data.list);
-      } else if (data.type === 'sys') {
-        appendMsnSystem(data.text);
-      } else if (data.type === 'chat') {
-        playSound('notify');
-        appendMsnMessage(data.msg);
-      } else if (data.type === 'nudge') {
-        triggerNudgeEffect(data.nick);
+    msnPeer.on('error', (err) => {
+      if (!triedBackupJoin && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
+        triedBackupJoin = true;
+        msnConnStatus.textContent = 'Переключение на резервный сервер...';
+        try { msnPeer.destroy(); } catch {}
+        startJoinPeer(true);
+        return;
       }
+      msnConnStatus.textContent = err.type === 'peer-unavailable'
+        ? 'Комната не найдена или хост офлайн'
+        : 'Ошибка сети P2P (' + err.type + ')';
+      updateMsnUiConnected(false);
     });
-    conn.on('close', () => {
-      appendMsnSystem('Сервер комнаты (хост) отключился.');
-      disconnectMsn();
-    });
-  });
-  msnPeer.on('error', (err) => {
-    if (!triedBackupJoin && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) {
-      triedBackupJoin = true;
-      msnConnStatus.textContent = 'Переключение на резервный сервер...';
-      try { msnPeer.destroy(); } catch {}
-      startJoinPeer(true);
-      return;
-    }
-    msnConnStatus.textContent = err.type === 'peer-unavailable'
-      ? 'Комната не найдена или хост офлайн'
-      : 'Ошибка сети P2P (' + err.type + ')';
-    updateMsnUiConnected(false);
-  });
   }
   startJoinPeer(false);
 }
 
 msnJoinBtn.onclick = () => joinMsnRoom(msnRoomInput.value);
-msnLeaveBtn.onclick = () => { playSound('click'); disconnectMsn(); };
+msnLeaveBtn.onclick = () => { playSound('click'); disconnectMsn(true); };
 
 msnCopyLinkBtn.onclick = () => {
   playSound('click');
@@ -2712,9 +2867,9 @@ msnCopyLinkBtn.onclick = () => {
   appendMsnSystem(`Ссылка скопирована! Код комнаты: ${msnRoomCode}`);
 };
 
-function sendMsnChat(cardText = null) {
+function sendMsnPayload(extra = {}) {
   const text = msnMsgInput.value.trim();
-  if (!text && !cardText) return;
+  if (!text && !extra.card && !extra.image && !extra.audio && !extra.gameId) return;
   if (!msnPeer || (!msnIsHost && (!msnHostConn || !msnHostConn.open))) {
     appendMsnSystem('Сначала создайте комнату или войдите по коду!');
     return;
@@ -2724,9 +2879,9 @@ function sendMsnChat(cardText = null) {
   const msg = {
     nick: prof.nick,
     avatar: prof.avatar,
-    text: text || 'Поделился(ась) записью из календаря:',
-    card: cardText,
-    time: new Date().toTimeString().slice(0, 5)
+    text: text || (extra.card ? 'Поделился(ась) записью:' : extra.gameId ? 'Предлагает сыграть в Крестики-нолики:' : ''),
+    time: new Date().toTimeString().slice(0, 5),
+    ...extra
   };
   appendMsnMessage(msg);
   if (msnIsHost) hostBroadcast({ type: 'chat', msg });
@@ -2734,8 +2889,8 @@ function sendMsnChat(cardText = null) {
   msnMsgInput.value = '';
 }
 
-document.getElementById('msn-send-btn').onclick = () => sendMsnChat();
-msnMsgInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMsnChat(); });
+document.getElementById('msn-send-btn').onclick = () => sendMsnPayload();
+msnMsgInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMsnPayload(); });
 
 document.getElementById('msn-nudge-btn').onclick = () => {
   if (!msnPeer || (!msnIsHost && (!msnHostConn || !msnHostConn.open))) return;
@@ -2753,12 +2908,76 @@ document.getElementById('msn-share-day-btn').onclick = () => {
   const evs = getEventsForDate(selectedDate);
   const evStr = evs.length ? `Дел: ${evs.map(e => e.text).join(', ')}` : 'Задач нет';
   const card = `📅 ${d} ${MONTHS[m - 1].toLowerCase()} ${y}${shift ? ' • ' + shiftNames[shift] : ''} • ${evStr}`;
-  sendMsnChat(card);
+  sendMsnPayload({ card });
+};
+
+// Отправка сжатого фото по P2P
+const msnImgBtn = document.getElementById('msn-img-btn');
+const msnImgFile = document.getElementById('msn-img-file');
+msnImgBtn.onclick = () => msnImgFile.click();
+msnImgFile.onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxW = 480;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      sendMsnPayload({ image: dataUrl });
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  msnImgFile.value = '';
+};
+
+// Запись и отправка короткого голосового сообщения
+const msnVoiceBtn = document.getElementById('msn-voice-btn');
+let msnRecorder = null;
+let msnAudioChunks = [];
+msnVoiceBtn.onclick = async () => {
+  if (msnRecorder && msnRecorder.state === 'recording') {
+    msnRecorder.stop();
+    msnVoiceBtn.textContent = '🎤 Голос';
+    msnVoiceBtn.style.color = '';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    msnAudioChunks = [];
+    msnRecorder = new MediaRecorder(stream);
+    msnRecorder.ondataavailable = (e) => { if (e.data.size > 0) msnAudioChunks.push(e.data); };
+    msnRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(msnAudioChunks, { type: 'audio/webm' });
+      const reader = new FileReader();
+      reader.onload = () => sendMsnPayload({ audio: reader.result });
+      reader.readAsDataURL(blob);
+    };
+    msnRecorder.start();
+    msnVoiceBtn.textContent = '⏹️ Стоп';
+    msnVoiceBtn.style.color = '#c33';
+  } catch {
+    alert('Нет доступа к микрофону.');
+  }
+};
+
+// Мини-игра Крестики-нолики в чате
+document.getElementById('msn-ttt-btn').onclick = () => {
+  const gameId = 'g' + Date.now().toString(36);
+  sendMsnPayload({ gameId });
 };
 
 document.getElementById('msn-clear-chat-btn').onclick = () => {
   playSound('click');
   msnChatLog.innerHTML = '';
+  if (msnRoomCode) localStorage.removeItem('xp-chat-hist-' + msnRoomCode);
 };
 
 const urlRoom = new URLSearchParams(location.search).get('room');
@@ -2773,7 +2992,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=13').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=14').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>

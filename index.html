@@ -1111,6 +1111,171 @@ body.modern-ui [id*="clippy"] {
   margin-right: 4px;
 }
 
+
+/* =====================================================================
+   ДОРАБОТКА MODERN UI: ОКРУГЛЫЕ ОКНА, ШАПКИ И РОВНЫЕ ПОЛЯ ВВОДА
+   ===================================================================== */
+/* Универсальное выравнивание полей в модальном окне во всех режимах */
+.xp-time-label-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  align-items: end !important;
+  width: 100% !important;
+  margin-bottom: 10px !important;
+}
+.xp-time-label-row > div {
+  min-width: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+.xp-time-label-row input,
+.xp-time-label-row select {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  font-size: 14px !important;
+}
+
+.xp-income-box-fixed {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+.xp-income-box-fixed input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+}
+
+/* Округлые окна и чистые заголовки в режиме Modern */
+body.modern-ui .window,
+body.modern-ui .xp-window,
+body.modern-ui #main-window,
+body.modern-ui .modal-content,
+body.modern-ui .modal-box,
+body.modern-ui .xp-modal,
+body.modern-ui .dialog,
+body.modern-ui .dialog-box,
+body.modern-ui .popup-box,
+body.modern-ui [id*="modal"] > div,
+body.modern-ui [class*="modal"] > div {
+  border-radius: 22px !important;
+  overflow: hidden !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16) !important;
+}
+
+body.modern-ui.dark-mode .window,
+body.modern-ui.dark-mode .xp-window,
+body.modern-ui.dark-mode #main-window,
+body.modern-ui.dark-mode .modal-content,
+body.modern-ui.dark-mode .modal-box,
+body.modern-ui.dark-mode .xp-modal,
+body.modern-ui.dark-mode [id*="modal"] > div,
+body.modern-ui.dark-mode [class*="modal"] > div {
+  border-color: #2c323f !important;
+  background: #181b20 !important;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Перекрашиваем синие заголовки XP внутри всех окон в чистый современный стиль */
+body.modern-ui .title-bar,
+body.modern-ui .window-header,
+body.modern-ui .modal-header,
+body.modern-ui .xp-modal-header,
+body.modern-ui [id*="modal"] > div > div:first-child,
+body.modern-ui [class*="modal"] > div > div:first-child {
+  background: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  text-shadow: none !important;
+  border-radius: 22px 22px 0 0 !important;
+  padding: 12px 16px !important;
+}
+
+body.modern-ui.dark-mode .title-bar,
+body.modern-ui.dark-mode .window-header,
+body.modern-ui.dark-mode .modal-header,
+body.modern-ui.dark-mode .xp-modal-header,
+body.modern-ui.dark-mode [id*="modal"] > div > div:first-child,
+body.modern-ui.dark-mode [class*="modal"] > div > div:first-child {
+  background: #1f232b !important;
+  color: #f8fafc !important;
+  border-bottom-color: #2c323f !important;
+}
+
+/* Кнопка закрытия (крестик) в модалках в современном стиле */
+body.modern-ui [id*="modal"] button[onclick*="close"],
+body.modern-ui [id*="modal"] .close-btn,
+body.modern-ui .modal-close {
+  background: #e2e8f0 !important;
+  color: #334155 !important;
+  border: none !important;
+  border-radius: 50% !important;
+  width: 28px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 600 !important;
+}
+
+/* Внутренний фон модальных окон и плашек без бежевого оттенка XP */
+body.modern-ui [id*="modal"] > div > div:nth-child(2),
+body.modern-ui .modal-body {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+body.modern-ui.dark-mode [id*="modal"] > div > div:nth-child(2),
+body.modern-ui.dark-mode .modal-body {
+  background: #181b20 !important;
+  color: #f1f5f9 !important;
+}
+body.modern-ui .xp-income-box-fixed {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 8px 10px !important;
+}
+body.modern-ui.dark-mode .xp-income-box-fixed {
+  background: #222630 !important;
+  border-color: #313746 !important;
+}
+
+/* Округлые поля и кнопки в модалках */
+body.modern-ui .xp-time-label-row input,
+body.modern-ui .xp-time-label-row select,
+body.modern-ui .xp-income-box-fixed input,
+body.modern-ui [id*="modal"] input,
+body.modern-ui [id*="modal"] select,
+body.modern-ui [id*="modal"] textarea {
+  border-radius: 12px !important;
+}
+body.modern-ui [id*="modal"] button {
+  border-radius: 12px !important;
+}
+
+/* Иконки в современном режиме (чистые векторные SVG, без эмодзи) */
+.modern-ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
 </style>
 <script>
 window.xpDockSwitch = function(tabKey, btnEl) {
@@ -3821,7 +3986,7 @@ renderCalendar();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=25').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=26').then(reg => reg.update()).catch(() => {});
   });
 }
 </script>
@@ -3873,6 +4038,107 @@ document.addEventListener('DOMContentLoaded', function() {
   var savedMode = localStorage.getItem('calendar_ui_mode') || 'xp';
   window.applyUIMode(savedMode);
 });
+</script>
+
+
+<script>
+(function() {
+  var xpDockBackup = null;
+
+  var modernDockSVGs = {
+    calendar: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    finance: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="17" cy="14.5" r="1.5"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    habits: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/></svg>'
+  };
+
+  var modernMenuSVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
+
+  window.fixEventModalAlignment = function() {
+    // 1. Находим контейнер, в котором лежат одновременно input[type="time"] и select (Метка)
+    var timeInput = document.querySelector('input[type="time"]');
+    if (timeInput) {
+      var parent = timeInput.parentElement;
+      for (var i = 0; i < 4 && parent; i++) {
+        if (parent.querySelector('select')) {
+          parent.classList.add('xp-time-label-row');
+          break;
+        }
+        parent = parent.parentElement;
+      }
+    }
+    // 2. Находим строку «Доход за день» и её input
+    var allEls = document.querySelectorAll('label, span, div');
+    for (var j = 0; j < allEls.length; j++) {
+      var el = allEls[j];
+      if (el.children.length === 0 && /Доход за день/i.test(el.textContent || '')) {
+        var box = el.parentElement;
+        while (box && box !== document.body) {
+          var inp = box.querySelector('input');
+          if (inp) {
+            box.classList.add('xp-income-box-fixed');
+            break;
+          }
+          box = box.parentElement;
+        }
+        break;
+      }
+    }
+  };
+
+  window.applyUIMode = function(mode) {
+    var isModern = (mode === 'modern');
+    document.body.classList.toggle('modern-ui', isModern);
+
+    var dock = document.getElementById('xp-mobile-dock');
+    if (dock) {
+      if (!xpDockBackup) {
+        xpDockBackup = {};
+        dock.querySelectorAll('button').forEach(function(b, idx) {
+          xpDockBackup[idx] = b.innerHTML;
+        });
+      }
+      if (isModern) {
+        dock.querySelectorAll('.xp-dock-btn[data-dock-tab]').forEach(function(b) {
+          var key = b.getAttribute('data-dock-tab');
+          var label = b.querySelector('span') ? b.querySelector('span').textContent : '';
+          if (modernDockSVGs[key]) {
+            b.innerHTML = modernDockSVGs[key] + '<span>' + label + '</span>';
+          }
+        });
+        var startBtn = document.getElementById('mobile-start-btn');
+        if (startBtn) {
+          startBtn.innerHTML = modernMenuSVG + '<span>Меню</span>';
+        }
+      } else if (xpDockBackup) {
+        dock.querySelectorAll('button').forEach(function(b, idx) {
+          if (xpDockBackup[idx]) b.innerHTML = xpDockBackup[idx];
+        });
+      }
+    }
+
+    // Кнопка переключения в шапке — только чистый SVG + текст (без эмодзи)
+    var btn = document.getElementById('ui-mode-toggle');
+    if (btn) {
+      if (isModern) {
+        btn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>XP';
+      } else {
+        btn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" style="vertical-align:-2px;margin-right:3px;" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v6M5 8h6"/></svg>Modern';
+      }
+    }
+
+    var smBtn = document.getElementById('sm-ui-mode-btn');
+    if (smBtn) {
+      smBtn.textContent = isModern ? 'Вернуть стиль Windows XP' : 'Включить современный дизайн';
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    window.fixEventModalAlignment();
+    var savedMode = localStorage.getItem('calendar_ui_mode') || 'xp';
+    window.applyUIMode(savedMode);
+  });
+})();
 </script>
 
 </body>
